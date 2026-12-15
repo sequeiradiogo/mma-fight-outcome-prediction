@@ -1,8 +1,12 @@
 # UFC 335: Oliveira vs. Lopes -- December 12, 2026
 
-Model: Ensemble (Soft Vote) | Generated: 2026-12-12
+Model: Ensemble (Soft Vote) | Generated: 2026-12-12 | Scored: 2026-12-15
 
 Fighters making their UFC debut were excluded (no historical stats in DB).
+
+**Result: 3/9 (33.3%)** *(1 excluded: draw/NC)*
+*High-confidence (>=55%) picks: 2/7 (28.6%)*
+*Bookmaker favorite: 4/9 (44.4%) vs model 3/9 (33.3%) on the same fights*
 
 > Interactive fighter comparison: [2026-12-12-ufc-335-oliveira-vs-lopes.html](./2026-12-12-ufc-335-oliveira-vs-lopes.html)
 
@@ -10,20 +14,45 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 
 ## Predictions
 
-| Fight | Predicted Winner | Confidence | Likely Method |
-|---|---|---|---|
-| Charles Oliveira vs Diego Lopes | Charles Oliveira | 71.1% | Decision (37%) / KO/TKO (32%) |
-| Alex Pereira vs Sergei Pavlovich | Sergei Pavlovich | 73.8% | KO/TKO (54%) / Decision (39%) |
-| Brandon Moreno vs Charles Johnson | Brandon Moreno | 66.5% | Decision (57%) / KO/TKO (31%) |
-| King Green vs Jared Gordon | King Green | 71.3% | Decision (52%) / KO/TKO (34%) |
-| Kyler Phillips vs Ethyn Ewing | Ethyn Ewing | 52.9% | Decision (62%) / KO/TKO (24%) |
-| Chase Hooper vs Chris Padilla | Chase Hooper | 50.2% | Decision (36%) / KO/TKO (32%) |
-| Chris Gutierrez vs Cody Haddon | Cody Haddon | 74.6% | Decision (67%) / KO/TKO (22%) |
-| Jacqueline Cavalcanti vs Michelle Montague | Jacqueline Cavalcanti | 54.2% | Decision (66%) / KO/TKO (19%) |
-| Malcolm Wellmaker vs John Yannis | Malcolm Wellmaker | 55.2% | KO/TKO (56%) / Decision (36%) |
-| Angela Hill vs Shanelle Dyer | Shanelle Dyer | 84.1% | Decision (70%) / KO/TKO (20%) |
+| Fight | Predicted Winner | Confidence | Likely Method | Odds (Red / Blue) | Actual Result | Correct? |
+|---|---|---|---|---|---|---|
+| Charles Oliveira vs Diego Lopes | Charles Oliveira | 71.1% | Decision (37%) / KO/TKO (32%) | -162 / +136 | Diego Lopes (KO R1) | NO |
+| Alex Pereira vs Sergei Pavlovich | Sergei Pavlovich | 73.8% | KO/TKO (54%) / Decision (39%) | +140 / -166 | Alex Pereira (KO R2) | NO |
+| Brandon Moreno vs Charles Johnson | Brandon Moreno | 66.5% | Decision (57%) / KO/TKO (31%) | -250 / +205 | Brandon Moreno (Dec) | YES |
+| King Green vs Jared Gordon | King Green | 71.3% | Decision (52%) / KO/TKO (34%) | -220 / +184 | Jared Gordon (Dec) | NO |
+| Kyler Phillips vs Ethyn Ewing | Ethyn Ewing | 52.9% | Decision (62%) / KO/TKO (24%) | +220 / -270 | Ethyn Ewing (Dec) | YES |
+| Chase Hooper vs Chris Padilla | Chase Hooper | 50.2% | Decision (36%) / KO/TKO (32%) | +138 / -164 | No Contest | PUSH |
+| Chris Gutierrez vs Cody Haddon | Cody Haddon | 74.6% | Decision (67%) / KO/TKO (22%) | +295 / -375 | Cody Haddon (Sub R2) | YES |
+| Jacqueline Cavalcanti vs Michelle Montague | Jacqueline Cavalcanti | 54.2% | Decision (66%) / KO/TKO (19%) | +136 / -162 | Michelle Montague (Sub R2) | NO |
+| Malcolm Wellmaker vs John Yannis | Malcolm Wellmaker | 55.2% | KO/TKO (56%) / Decision (36%) | -162 / +136 | John Yannis (Dec (Split)) | NO |
+| Angela Hill vs Shanelle Dyer | Shanelle Dyer | 84.1% | Decision (70%) / KO/TKO (20%) | +235 / -290 | Angela Hill (Dec) | NO |
 
 ---
+
+## Post-Event Summary
+
+- Fights predicted: 10 (1 excluded: draw/NC)
+- Correct: 3/9 (33.3%)
+- High-confidence (>=55%) picks: 2/7 (28.6%)
+- Bookmaker favorite on the same 9 fights: 4/9 (44.4%) -- model 3/9 (33.3%)
+- Model picked against the favorite in 1 fight(s), right in 0
+- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 3.34 on EUR 9 staked (-37.1% ROI)
+
+### P/L (EUR 1 flat on picks >=55% confidence)
+
+| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+|---|---|---|---|---|---|---|
+| Charles Oliveira vs Diego Lopes | Charles Oliveira | 1.62 | Loss | -EUR 1.00 | Charles Oliveira (1.62) | -EUR 1.00 |
+| Alex Pereira vs Sergei Pavlovich | Sergei Pavlovich | 1.60 | Loss | -EUR 1.00 | Sergei Pavlovich (1.60) | -EUR 1.00 |
+| Brandon Moreno vs Charles Johnson | Brandon Moreno | 1.40 | Win | +EUR 0.40 | Brandon Moreno (1.40) | +EUR 0.40 |
+| King Green vs Jared Gordon | King Green | 1.46 | Loss | -EUR 1.00 | King Green (1.46) | -EUR 1.00 |
+| Chris Gutierrez vs Cody Haddon | Cody Haddon | 1.27 | Win | +EUR 0.27 | Cody Haddon (1.27) | +EUR 0.27 |
+| Malcolm Wellmaker vs John Yannis | Malcolm Wellmaker | 1.62 | Loss | -EUR 1.00 | Malcolm Wellmaker (1.62) | -EUR 1.00 |
+| Angela Hill vs Shanelle Dyer | Shanelle Dyer | 1.34 | Loss | -EUR 1.00 | Shanelle Dyer (1.34) | -EUR 1.00 |
+
+**Net P/L: -EUR 4.33 on EUR 7 staked (-61.9% ROI)**
+
+**Favorite on the same fights: -EUR 4.33 on EUR 7 staked (-61.9% ROI)**
 
 ## Raw Model Output
 

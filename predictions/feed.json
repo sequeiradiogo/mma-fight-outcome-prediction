@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-12T05:00Z",
+  "generated_at": "2026-12-15T09:12Z",
   "finish_names": [
     "Decision",
     "KO/TKO",
@@ -846,19 +846,150 @@
   },
   "track_record": {
     "since": "2026-10-24",
-    "events": 6,
-    "fights": 65,
-    "model_acc": 0.6,
-    "fights_with_odds": 63,
-    "model_acc_with_odds": 0.619,
-    "favorite_acc": 0.7143,
+    "events": 7,
+    "fights": 74,
+    "model_acc": 0.5676,
+    "fights_with_odds": 72,
+    "model_acc_with_odds": 0.5833,
+    "favorite_acc": 0.6806,
     "min_confidence": 0.55,
-    "model_pl": 1.73,
-    "model_staked": 62.0,
-    "model_roi": 0.0279,
-    "favorite_roi": 0.1057
+    "model_pl": -2.6,
+    "model_staked": 69.0,
+    "model_roi": -0.0377,
+    "favorite_roi": 0.03
   },
   "events": [
+    {
+      "date": "2026-12-12",
+      "name": "UFC 335: Oliveira vs. Lopes",
+      "model_ok": 3,
+      "n": 9,
+      "fav_model_ok": 3,
+      "fav_ok": 4,
+      "fav_n": 9,
+      "fights": [
+        {
+          "red_name": "Charles Oliveira",
+          "blue_name": "Diego Lopes",
+          "pick": "Charles Oliveira",
+          "confidence": 0.711,
+          "odds": [
+            -162,
+            136
+          ],
+          "result": "Diego Lopes (KO R1)",
+          "correct": false
+        },
+        {
+          "red_name": "Alex Pereira",
+          "blue_name": "Sergei Pavlovich",
+          "pick": "Sergei Pavlovich",
+          "confidence": 0.738,
+          "odds": [
+            140,
+            -166
+          ],
+          "result": "Alex Pereira (KO R2)",
+          "correct": false
+        },
+        {
+          "red_name": "Brandon Moreno",
+          "blue_name": "Charles Johnson",
+          "pick": "Brandon Moreno",
+          "confidence": 0.665,
+          "odds": [
+            -250,
+            205
+          ],
+          "result": "Brandon Moreno (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "King Green",
+          "blue_name": "Jared Gordon",
+          "pick": "King Green",
+          "confidence": 0.713,
+          "odds": [
+            -220,
+            184
+          ],
+          "result": "Jared Gordon (Dec)",
+          "correct": false
+        },
+        {
+          "red_name": "Kyler Phillips",
+          "blue_name": "Ethyn Ewing",
+          "pick": "Ethyn Ewing",
+          "confidence": 0.529,
+          "odds": [
+            220,
+            -270
+          ],
+          "result": "Ethyn Ewing (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "Chase Hooper",
+          "blue_name": "Chris Padilla",
+          "pick": "Chase Hooper",
+          "confidence": 0.502,
+          "odds": [
+            138,
+            -164
+          ],
+          "result": "No Contest",
+          "correct": null
+        },
+        {
+          "red_name": "Chris Gutierrez",
+          "blue_name": "Cody Haddon",
+          "pick": "Cody Haddon",
+          "confidence": 0.746,
+          "odds": [
+            295,
+            -375
+          ],
+          "result": "Cody Haddon (Sub R2)",
+          "correct": true
+        },
+        {
+          "red_name": "Jacqueline Cavalcanti",
+          "blue_name": "Michelle Montague",
+          "pick": "Jacqueline Cavalcanti",
+          "confidence": 0.542,
+          "odds": [
+            136,
+            -162
+          ],
+          "result": "Michelle Montague (Sub R2)",
+          "correct": false
+        },
+        {
+          "red_name": "Malcolm Wellmaker",
+          "blue_name": "John Yannis",
+          "pick": "Malcolm Wellmaker",
+          "confidence": 0.552,
+          "odds": [
+            -162,
+            136
+          ],
+          "result": "John Yannis (Dec (Split))",
+          "correct": false
+        },
+        {
+          "red_name": "Angela Hill",
+          "blue_name": "Shanelle Dyer",
+          "pick": "Shanelle Dyer",
+          "confidence": 0.841,
+          "odds": [
+            235,
+            -290
+          ],
+          "result": "Angela Hill (Dec)",
+          "correct": false
+        }
+      ]
+    },
     {
       "date": "2026-12-05",
       "name": "UFC Fight Night: Adesanya vs. Kopylov",
