@@ -36,24 +36,29 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/8 (75.0%)
 - Bookmaker favorite on the same 10 fights: 6/10 (60.0%) -- model 7/10 (70.0%)
 - Model picked against the favorite in 1 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 0.24 on EUR 10 staked (-2.4% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Israel Adesanya vs Roman Kopylov | Israel Adesanya | 1.61 | Loss | -EUR 1.00 | Israel Adesanya (1.61) | -EUR 1.00 |
 | Ian Machado Garry vs Yaroslav Amosov | Ian Machado Garry | 1.66 | Win | +EUR 0.66 | Ian Machado Garry (1.66) | +EUR 0.66 |
 | Luke Riley vs Gabriel Santos | Luke Riley | 1.74 | Win | +EUR 0.74 | Luke Riley (1.74) | +EUR 0.74 |
+| Levan Chokheli vs Islam Dulatov | No bet (54.2%) | -- | -- | -- | Islam Dulatov (1.57) | -EUR 1.00 |
 | Magomed Tuchalov vs Ion Cutelaba | Magomed Tuchalov | 1.51 | Win | +EUR 0.51 | Magomed Tuchalov (1.51) | +EUR 0.51 |
 | Abdul Hussein vs Hecher Sosa | Abdul Hussein | 1.47 | Win | +EUR 0.47 | Abdul Hussein (1.47) | +EUR 0.47 |
+| Mateusz Rebecki vs Elves Brener | No bet (52.7%) | -- | -- | -- | Mateusz Rebecki (1.74) | -EUR 1.00 |
 | Bruno Silva vs Jafel Filho | Jafel Filho | 1.68 | Win | +EUR 0.68 | Jafel Filho (1.68) | +EUR 0.68 |
 | Pavel Andrusca vs Mahammadali Osmanli | Pavel Andrusca | 1.70 | Win | +EUR 0.70 | Pavel Andrusca (1.70) | +EUR 0.70 |
 | Marco Tulio vs JunYong Park | Marco Tulio | 1.51 | Loss | -EUR 1.00 | Marco Tulio (1.51) | -EUR 1.00 |
 
-**Net P/L: +EUR 1.76 on EUR 8 staked (+22.0% ROI)**
+**Model: +EUR 1.76 on EUR 8 staked (+22.0% ROI) -- 8 bet(s) in 10 fights**
 
-**Favorite on the same fights: +EUR 1.76 on EUR 8 staked (+22.0% ROI)**
+**Favorite on all 10 fights: -EUR 0.24 on EUR 10 staked (-2.4% ROI)**
+
+**Model vs favorite: +EUR 2.00**
 
 ## Raw Model Output
 

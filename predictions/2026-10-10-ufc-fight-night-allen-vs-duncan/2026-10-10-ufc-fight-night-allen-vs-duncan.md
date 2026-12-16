@@ -38,26 +38,31 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 5/9 (55.6%)
 - Bookmaker favorite on the same 11 fights: 6/11 (54.5%) -- model 6/11 (54.5%)
 - Model picked against the favorite in 4 fight(s), right in 2
-- Always backing the favorite (EUR 1 on all 12 fights with odds): -EUR 1.32 on EUR 11 staked (-12.0% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 12 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
+| Brendan Allen vs Christian Leroy Duncan | No bet (52.8%) | -- | -- | -- | Brendan Allen (1.86) | +EUR 0.86 |
 | Matheus Camilo vs Jai Herbert | Matheus Camilo | 1.53 | Loss | -EUR 1.00 | Matheus Camilo (1.53) | -EUR 1.00 |
 | Loopy Godinez vs Ketlen Souza | Loopy Godinez | 1.42 | Win | +EUR 0.42 | Loopy Godinez (1.42) | +EUR 0.42 |
 | Andre Fili vs Kai Kamaka | Kai Kamaka | 2.16 | Loss | -EUR 1.00 | Andre Fili (1.74) | +EUR 0.74 |
 | Malcolm Wellmaker vs Otari Tanzilovi | Otari Tanzilovi | 2.66 | Win | +EUR 1.66 | Malcolm Wellmaker (1.50) | -EUR 1.00 |
 | Julius Walker vs Gerald Meerschaert | Julius Walker | 1.32 | Win | +EUR 0.32 | Julius Walker (1.32) | +EUR 0.32 |
+| Francisco Prado vs Ismael Bonfim | No bet (50.5%) | -- | -- | -- | Francisco Prado (1.61) | +EUR 0.61 |
 | Niko Price vs Leon Shahbazyan | Niko Price | 2.16 | Win | +EUR 1.16 | Leon Shahbazyan (1.74) | -EUR 1.00 |
 | Felipe Franco vs Brendson Ribeiro | Felipe Franco | 1.26 | Loss | -EUR 1.00 | Felipe Franco (1.26) | -EUR 1.00 |
 | Allen Frye Jr. vs RJ Harris | RJ Harris | 1.27 | Loss | -EUR 1.00 | RJ Harris (1.27) | -EUR 1.00 |
 | Alice Pereira vs Daria Zhelezniakova | Alice Pereira | 1.73 | Win | +EUR 0.73 | Alice Pereira (1.73) | +EUR 0.73 |
 | Ernesta Kareckaite vs Melissa Gatto | Melissa Gatto | 1.83 | Push | +EUR 0.00 | Melissa Gatto (1.83) | +EUR 0.00 |
 
-**Net P/L: +EUR 0.29 on EUR 9 staked (+3.2% ROI)**
+**Model: +EUR 0.29 on EUR 9 staked (+3.2% ROI) -- 10 bet(s) in 12 fights**
 
-**Favorite on the same fights: -EUR 2.79 on EUR 9 staked (-31.0% ROI)**
+**Favorite on all 12 fights: -EUR 1.32 on EUR 11 staked (-12.0% ROI)**
+
+**Model vs favorite: +EUR 1.61**
 
 ## Raw Model Output
 

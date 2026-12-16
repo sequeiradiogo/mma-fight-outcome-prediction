@@ -33,11 +33,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 4/7 (57.1%)
 - Bookmaker favorite on the same 7 fights: 5/7 (71.4%) -- model 4/7 (57.1%)
 - Model picked against the favorite in 3 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 7 fights with odds): -EUR 0.13 on EUR 7 staked (-1.9% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 7 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Umar Nurmagomedov vs Song Yadong | Umar Nurmagomedov | 1.16 | Loss | -EUR 1.00 | Umar Nurmagomedov (1.16) | -EUR 1.00 |
 | Yan Xiaonan vs Denise Gomes | Denise Gomes | 2.28 | Win | +EUR 1.28 | Yan Xiaonan (1.66) | -EUR 1.00 |
@@ -47,9 +48,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Jack Jenkins vs Sean Woodson | Jack Jenkins | 2.24 | Loss | -EUR 1.00 | Sean Woodson (1.69) | +EUR 0.69 |
 | Xiong Jingnan vs Julia Polastri | Julia Polastri | 1.42 | Win | +EUR 0.42 | Julia Polastri (1.42) | +EUR 0.42 |
 
-**Net P/L: -EUR 0.74 on EUR 7 staked (-10.6% ROI)**
+**Model: -EUR 0.74 on EUR 7 staked (-10.6% ROI) -- 7 bet(s) in 7 fights**
 
-**Favorite on the same fights: -EUR 0.13 on EUR 7 staked (-1.9% ROI)**
+**Favorite on all 7 fights: -EUR 0.13 on EUR 7 staked (-1.9% ROI)**
+
+**Model vs favorite: -EUR 0.61**
 
 ## Raw Model Output
 

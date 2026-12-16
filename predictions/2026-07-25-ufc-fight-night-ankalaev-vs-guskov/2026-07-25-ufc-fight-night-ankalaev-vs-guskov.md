@@ -34,11 +34,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 3/6 (50.0%)
 - Bookmaker favorite on the same 7 fights: 6/7 (85.7%) -- model 4/7 (57.1%)
 - Model picked against the favorite in 2 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 7 fights with odds): +EUR 1.13 on EUR 7 staked (+16.1% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 7 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Magomed Ankalaev vs Bogdan Guskov | Magomed Ankalaev | 1.18 | Win | +EUR 0.18 | Magomed Ankalaev (1.18) | +EUR 0.18 |
 | Steve Erceg vs Ramazan Temirov | Steve Erceg | 1.89 | Loss | -EUR 1.00 | Steve Erceg (1.89) | -EUR 1.00 |
@@ -46,10 +47,13 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Valter Walker vs Thomas Petersen | Valter Walker | 1.51 | Win | +EUR 0.51 | Valter Walker (1.51) | +EUR 0.51 |
 | Santiago Ponzinibbio vs Sam Patterson | Sam Patterson | 1.20 | Win | +EUR 0.20 | Sam Patterson (1.20) | +EUR 0.20 |
 | Ismael Bonfim vs Axel Sola | Ismael Bonfim | 2.66 | Loss | -EUR 1.00 | Axel Sola (1.50) | +EUR 0.50 |
+| Nurullo Aliev vs Mike Davis | No bet (52.2%) | -- | -- | -- | Nurullo Aliev (1.44) | +EUR 0.44 |
 
-**Net P/L: -EUR 2.11 on EUR 6 staked (-35.2% ROI)**
+**Model: -EUR 2.11 on EUR 6 staked (-35.2% ROI) -- 6 bet(s) in 7 fights**
 
-**Favorite on the same fights: +EUR 0.69 on EUR 6 staked (+11.5% ROI)**
+**Favorite on all 7 fights: +EUR 1.13 on EUR 7 staked (+16.1% ROI)**
+
+**Model vs favorite: -EUR 3.24**
 
 ## Raw Model Output
 

@@ -35,22 +35,28 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 2/6 (33.3%)
 - Bookmaker favorite on the same 9 fights: 6/9 (66.7%) -- model 4/9 (44.4%)
 - Model picked against the favorite in 2 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 9 fights with odds): -EUR 0.87 on EUR 9 staked (-9.7% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 9 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Fares Ziam vs Axel Sola | Fares Ziam | 1.65 | Loss | -EUR 1.00 | Fares Ziam (1.65) | -EUR 1.00 |
+| Michael Page vs Nursulton Ruziboev | No bet (54.8%) | -- | -- | -- | Michael Page (1.48) | +EUR 0.48 |
 | Daniil Donchenko vs Punahele Soriano | Daniil Donchenko | 1.42 | Win | +EUR 0.42 | Daniil Donchenko (1.42) | +EUR 0.42 |
+| Kurtis Campbell vs Trevor Peek | No bet (54.4%) | -- | -- | -- | Kurtis Campbell (1.25) | +EUR 0.25 |
 | Losene Keita vs Muhammad Naimov | Muhammad Naimov | 4.50 | Loss | -EUR 1.00 | Losene Keita (1.22) | +EUR 0.22 |
+| Morgan Charriere vs Felipe Lima | No bet (53.8%) | -- | -- | -- | Felipe Lima (1.48) | +EUR 0.48 |
 | Mario Pinto vs Ryan Spann | Mario Pinto | 1.28 | Win | +EUR 0.28 | Mario Pinto (1.28) | +EUR 0.28 |
 | Oumar Sy vs Modestas Bukauskas | Oumar Sy | 1.42 | Loss | -EUR 1.00 | Oumar Sy (1.42) | -EUR 1.00 |
 | Nora Cornolle vs Klaudia Sygula | Klaudia Sygula | 1.81 | Loss | -EUR 1.00 | Klaudia Sygula (1.81) | -EUR 1.00 |
 
-**Net P/L: -EUR 3.30 on EUR 6 staked (-55.0% ROI)**
+**Model: -EUR 3.30 on EUR 6 staked (-55.0% ROI) -- 6 bet(s) in 9 fights**
 
-**Favorite on the same fights: -EUR 2.08 on EUR 6 staked (-34.7% ROI)**
+**Favorite on all 9 fights: -EUR 0.87 on EUR 9 staked (-9.7% ROI)**
+
+**Model vs favorite: -EUR 2.43**
 
 ## Raw Model Output
 

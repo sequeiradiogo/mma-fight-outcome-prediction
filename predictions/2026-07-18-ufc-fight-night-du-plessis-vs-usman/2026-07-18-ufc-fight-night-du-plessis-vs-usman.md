@@ -34,22 +34,27 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/6 (100.0%)
 - Bookmaker favorite on the same 8 fights: 6/8 (75.0%) -- model 6/8 (75.0%)
 - Model picked against the favorite in 2 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 8 fights with odds): -EUR 0.17 on EUR 8 staked (-2.1% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 8 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
+| Dricus Du Plessis vs Kamaru Usman | No bet (50.9%) | -- | -- | -- | Dricus Du Plessis (1.47) | +EUR 0.47 |
 | Jared Cannonier vs Christian Leroy Duncan | Christian Leroy Duncan | 1.33 | Win | +EUR 0.33 | Christian Leroy Duncan (1.33) | +EUR 0.33 |
 | Chase Hooper vs Mitch Ramirez | Chase Hooper | 1.27 | Win | +EUR 0.27 | Chase Hooper (1.27) | +EUR 0.27 |
 | Tabatha Ricci vs Fatima Kline | Fatima Kline | 1.20 | Win | +EUR 0.20 | Fatima Kline (1.20) | +EUR 0.20 |
 | Tommy McMillen vs Alberto Montes | Tommy McMillen | 1.47 | Win | +EUR 0.47 | Tommy McMillen (1.47) | +EUR 0.47 |
 | Austin Bashi vs Jose Delgado | Jose Delgado | 2.16 | Win | +EUR 1.16 | Austin Bashi (1.74) | -EUR 1.00 |
+| Jean-Paul Lebosnoyani vs Seokhyeon Ko | No bet (50.1%) | -- | -- | -- | Seokhyeon Ko (1.56) | -EUR 1.00 |
 | Alden Coria vs Stewart Nicoll | Alden Coria | 1.09 | Win | +EUR 0.09 | Alden Coria (1.09) | +EUR 0.09 |
 
-**Net P/L: +EUR 2.52 on EUR 6 staked (+42.0% ROI)**
+**Model: +EUR 2.52 on EUR 6 staked (+42.0% ROI) -- 6 bet(s) in 8 fights**
 
-**Favorite on the same fights: +EUR 0.36 on EUR 6 staked (+6.0% ROI)**
+**Favorite on all 8 fights: -EUR 0.17 on EUR 8 staked (-2.1% ROI)**
+
+**Model vs favorite: +EUR 2.69**
 
 ## Raw Model Output
 

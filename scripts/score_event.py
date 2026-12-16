@@ -9,6 +9,7 @@ Usage:
   python scripts/score_event.py --json path/to/f.json
   python scripts/score_event.py --json path/to/f.json --rescore   # re-score an already-scored event
   python scripts/score_event.py --summary-only                    # only rebuild predictions/SUMMARY.md
+  python scripts/score_event.py --rewrite-summaries               # rebuild every scored event's Post-Event Summary (offline)
 """
 
 import argparse
@@ -30,7 +31,7 @@ log = get_logger("score_event")
 PREDICTIONS_DIR   = ROOT / "predictions"
 SCORED_MARKER     = "Actual Result"
 LOOKBACK_DAYS     = 10
-MIN_CONFIDENCE    = 0.55  # default threshold for the high-confidence breakout + P/L gating
+MIN_CONFIDENCE    = 0.55  # high-confidence breakout + which picks the model bets (it passes on the rest)
 
 
 # -- UFCStats result scraping -------------------------------------------------
@@ -190,6 +191,21 @@ def _strip_scoring(md: str) -> str:
     return md
 
 
+def _is_red(name: str, red: str, blue: str) -> bool:
+    """
+    Whether *name* is the red-corner fighter: the corner whose name it is
+    closer to. Not a fixed similarity floor -- fighters sharing a surname
+    (Yana Santos vs Luana Santos, 0.87) both clear any floor, which put the
+    model's EUR 1 on Luana at Yana's +275 price until 2026-12.
+    """
+    return _sim(name, red) > _sim(name, blue)
+
+
+def _same_fighter(a: str, b: str, red: str, blue: str) -> bool:
+    """Whether names *a* and *b* (pick, favorite, winner...) are the same corner of red vs blue."""
+    return _is_red(a, red, blue) == _is_red(b, red, blue)
+
+
 def _favorite_baseline(fight_rows: list[dict]) -> dict:
     """
     How the bookmaker favorite did on the fights the model is scored on.
@@ -203,9 +219,9 @@ def _favorite_baseline(fight_rows: list[dict]) -> dict:
         favorite = s["red_name"] if r < b else s["blue_name"]
         model_ok = s["correct"] == "YES"
         out["n"] += 1
-        out["fav_ok"] += _sim(favorite, s["actual"]["winner"]) > 0.6
+        out["fav_ok"] += _same_fighter(favorite, s["actual"]["winner"], s["red_name"], s["blue_name"])
         out["model_ok"] += model_ok
-        if _sim(s["pred_winner"], favorite) <= 0.6:
+        if not _same_fighter(s["pred_winner"], favorite, s["red_name"], s["blue_name"]):
             out["against"] += 1
             out["against_ok"] += model_ok
     return out
@@ -230,8 +246,41 @@ def _flat_bet(s: dict, on_red: bool) -> tuple[float, float, str] | None:
         return None
     if _is_void(s["actual"]):
         return dec, 0.0, "Push"
-    won = _sim(s["red_name"] if on_red else s["blue_name"], s["actual"]["winner"]) > 0.6
+    won = _is_red(s["actual"]["winner"], s["red_name"], s["blue_name"]) == on_red
     return (dec, round(dec - 1, 2), "Win") if won else (dec, -1.0, "Loss")
+
+
+def _bet_comparison(fight_rows: list[dict], min_confidence: float) -> dict:
+    """
+    EUR 1 flat, model vs bookmaker favorite over every eligible fight: a result
+    and a price for both corners. The model bets its picks at or above
+    *min_confidence* and passes on the rest (P/L 0) -- passing is one of its
+    decisions too, so the favorite is staked on every eligible fight, not only
+    on the ones the model bet. Pushes (draw/NC) return the stake and aren't
+    counted as staked; a pick'em has no favorite to back.
+
+    Returns n (eligible fights), bets, pl, staked, fav_pl, fav_staked and rows
+    (one dict per eligible fight: the fight row, model_bet, fav_red, fav_bet).
+    """
+    out = {"n": 0, "bets": 0, "pl": 0.0, "staked": 0.0, "fav_pl": 0.0, "fav_staked": 0.0, "rows": []}
+    for s in fight_rows:
+        if s["actual"] is None or s["odds_red"] is None or s["odds_blue"] is None:
+            continue
+        out["n"] += 1
+        model_bet = None
+        if not s["is_fifty"] and s["conf_val"] >= min_confidence:
+            model_bet = _flat_bet(s, _is_red(s["pred_winner"], s["red_name"], s["blue_name"]))
+            out["bets"] += 1
+            out["pl"] += model_bet[1]
+            out["staked"] += model_bet[2] != "Push"
+        fav_red = _favorite_is_red(s)
+        fav_bet = _flat_bet(s, fav_red) if fav_red is not None else None
+        if fav_bet is not None:
+            out["fav_pl"] += fav_bet[1]
+            out["fav_staked"] += fav_bet[2] != "Push"
+        out["rows"].append({"s": s, "model_bet": model_bet, "fav_red": fav_red, "fav_bet": fav_bet})
+    out["pl"], out["fav_pl"] = round(out["pl"], 2), round(out["fav_pl"], 2)
+    return out
 
 
 def _eur(x: float) -> str:
@@ -300,7 +349,7 @@ def score_markdown(
             correct    = "--"
         else:
             result_str = _result_str(actual)
-            correct    = "YES" if _sim(pred_winner, actual["winner"]) > 0.6 else "NO"
+            correct    = "YES" if _same_fighter(pred_winner, actual["winner"], red, blue) else "NO"
 
         odds_red, odds_blue = odds_map.get(fight_key, (None, None))
         fight_rows.append({
@@ -401,53 +450,53 @@ def score_markdown(
         count=1,
     )
 
-    # -- Post-Event Summary + P/L ---------------------------------------------
-    # Model: EUR 1 on each high-confidence pick. Favorite: EUR 1 on the
-    # bookmaker favorite in those same fights, so both strategies are compared
-    # bet for bet. Pushes (draw/NC) return the stake and aren't counted as
-    # staked; fights without a price can't be bet and are skipped.
+    # Insert the Post-Event Summary before "## Raw Model Output"
+    md = re.sub(
+        r"---\n\n## Raw Model Output",
+        lambda _: _post_event_summary(fight_rows, min_confidence) + "## Raw Model Output",
+        md,
+        count=1,
+    )
+
+    md_path.write_text(md, encoding="utf-8")
+    return acc_str
+
+
+def _post_event_summary(fight_rows: list[dict], min_confidence: float) -> str:
+    """
+    The "## Post-Event Summary" block (accuracy, favorite baseline, P/L) of a
+    scored event, from its fight rows -- score_markdown()'s or, for
+    rewrite_summary(), the ones parsed back from the predictions table.
+    """
+    n_correct  = sum(1 for s in fight_rows if s["correct"] == "YES")
+    n_scored   = sum(1 for s in fight_rows if s["correct"] in ("YES", "NO"))
+    n_excluded = sum(1 for s in fight_rows if s["correct"] == "--")
+    n_push     = sum(1 for s in fight_rows if s["correct"] == "PUSH")
+    acc_str    = f"{n_correct}/{n_scored} ({n_correct/n_scored:.1%})" if n_scored else "N/A"
+    hc = [s for s in fight_rows if s["correct"] in ("YES", "NO") and s["conf_val"] >= min_confidence]
+    n_scored_hc, n_correct_hc = len(hc), sum(s["correct"] == "YES" for s in hc)
+    fav = _favorite_baseline(fight_rows)
+
+    # -- P/L ------------------------------------------------------------------
+    # Model vs favorite over every fight with odds and a result: the model
+    # bets its high-confidence picks and passes on the rest, the favorite is
+    # backed in every fight (see _bet_comparison).
+    cmp = _bet_comparison(fight_rows, min_confidence)
     pl_rows: list[str] = []
-    net_pl = staked = 0.0
-    fav_pl = fav_staked = 0.0
-
-    for s in fight_rows:
-        if s["is_fifty"] or not s["is_high_conf"]:
-            continue
-        bet = _flat_bet(s, _sim(s["pred_winner"], s["red_name"]) > 0.6)
-        if bet is None:
-            continue
-        dec_odds, pl, result_label = bet
-        net_pl += pl
-        staked += result_label != "Push"
-
-        fav_red = _favorite_is_red(s)
-        fav_bet = _flat_bet(s, fav_red) if fav_red is not None else None
-        if fav_bet is None:
-            fav_cells = "-- | --"
+    for r in cmp["rows"]:
+        s = r["s"]
+        if r["model_bet"] is None:
+            model_cells = f"No bet ({s['conf']}) | -- | -- | --"
         else:
-            fav_dec, f_pl, f_label = fav_bet
-            fav_pl += f_pl
-            fav_staked += f_label != "Push"
-            fav_name = s["red_name"] if fav_red else s["blue_name"]
+            dec_odds, pl, result_label = r["model_bet"]
+            model_cells = f"{s['pred_winner']} | {dec_odds:.2f} | {result_label} | {_eur(pl)}"
+        if r["fav_bet"] is None:
+            fav_cells = "-- (pick'em) | --"
+        else:
+            fav_dec, f_pl, _ = r["fav_bet"]
+            fav_name = s["red_name"] if r["fav_red"] else s["blue_name"]
             fav_cells = f"{fav_name} ({fav_dec:.2f}) | {_eur(f_pl)}"
-
-        pl_rows.append(
-            f"| {s['fight_key']} | {s['pred_winner']} | {dec_odds:.2f} | {result_label} "
-            f"| {_eur(pl)} | {fav_cells} |"
-        )
-
-    # Always backing the favorite, on every fight with odds and a result
-    # (no confidence gate) -- the plain "follow the bookmaker" strategy.
-    all_fav_pl = all_fav_staked = 0.0
-    all_fav_n = 0
-    for s in fight_rows:
-        fav_red = _favorite_is_red(s)
-        fav_bet = _flat_bet(s, fav_red) if fav_red is not None else None
-        if fav_bet is None:
-            continue
-        all_fav_n += 1
-        all_fav_pl += fav_bet[1]
-        all_fav_staked += fav_bet[2] != "Push"
+        pl_rows.append(f"| {s['fight_key']} | {model_cells} | {fav_cells} |")
 
     summary: list[str] = [
         "---",
@@ -465,36 +514,47 @@ def score_markdown(
         summary.append(f"- Bookmaker favorite on the same {fav['n']} fights: {fav['fav_ok']}/{fav['n']} "
                        f"({fav['fav_ok']/fav['n']:.1%}) -- model {fav['model_ok']}/{fav['n']} ({fav['model_ok']/fav['n']:.1%})")
         summary.append(f"- Model picked against the favorite in {fav['against']} fight(s), right in {fav['against_ok']}")
-    if all_fav_n:
-        summary.append(f"- Always backing the favorite (EUR 1 on all {all_fav_n} fights with odds): "
-                       f"{_pl_str(all_fav_pl, all_fav_staked)}")
 
     if pl_rows:
         summary += [
             "",
-            f"### P/L (EUR 1 flat on picks >={min_confidence:.0%} confidence)",
+            f"### P/L (EUR 1 flat, all {cmp['n']} fights with odds)",
             "",
-            "| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |",
+            f"The model bets its picks >={min_confidence:.0%} confidence and passes on the rest "
+            "(not betting is one of its decisions, P/L 0); the favorite is backed in every fight.",
+            "",
+            "| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |",
             "|---|---|---|---|---|---|---|",
         ] + pl_rows + [
             "",
-            f"**Net P/L: {_pl_str(net_pl, staked)}**",
+            f"**Model: {_pl_str(cmp['pl'], cmp['staked'])} -- {cmp['bets']} bet(s) in {cmp['n']} fights**",
             "",
-            f"**Favorite on the same fights: {_pl_str(fav_pl, fav_staked)}**",
+            f"**Favorite on all {cmp['n']} fights: {_pl_str(cmp['fav_pl'], cmp['fav_staked'])}**",
+            "",
+            f"**Model vs favorite: {_eur(round(cmp['pl'] - cmp['fav_pl'], 2))}**",
         ]
 
-    summary_block = "\n".join(summary) + "\n\n"
+    return "\n".join(summary) + "\n\n"
 
-    # Insert summary before "## Raw Model Output"
-    md = re.sub(
-        r"---\n\n## Raw Model Output",
-        summary_block + "## Raw Model Output",
-        md,
-        count=1,
-    )
 
+def rewrite_summary(md_path: Path, min_confidence: float = MIN_CONFIDENCE) -> bool:
+    """
+    Rebuild an already-scored event's Post-Event Summary from its predictions
+    table, offline (no results / odds re-fetch; the table and the "Scored:"
+    date are left as they are). For a change to how events are summarised.
+    Returns False if *md_path* isn't scored.
+    """
+    md = md_path.read_text(encoding="utf-8")
+    if SCORED_MARKER not in md:
+        return False
+    rows = _table_fight_rows(md)
+    if not rows:
+        return False
+    md = re.sub(r"## Post-Event Summary\n.*?(?=## Raw Model Output)", "", md, count=1, flags=re.DOTALL)
+    md = re.sub(r"---\n\n## Raw Model Output",
+                lambda _: _post_event_summary(rows, min_confidence) + "## Raw Model Output", md, count=1)
     md_path.write_text(md, encoding="utf-8")
-    return acc_str
+    return True
 
 
 # -- Prediction finder --------------------------------------------------------
@@ -545,41 +605,56 @@ def event_fights(md: str) -> list[dict]:
     return out
 
 
-def _event_record(md: str, min_confidence: float) -> dict | None:
-    """Re-count one scored event from its markdown table (model, high-conf, favorite, P/L)."""
-    rec = {"model_ok": 0, "n": 0, "hc_ok": 0, "hc_n": 0, "fav_ok": 0, "fav_model_ok": 0,
-           "fav_n": 0, "against": 0, "against_ok": 0, "pl": 0.0, "staked": 0.0,
-           "fav_pl": 0.0, "fav_staked": 0.0, "all_fav_pl": 0.0, "all_fav_staked": 0.0}
+def _table_fight_row(c: list[str]) -> dict:
+    """A scored predictions-table row as the fight-row dict _bet_comparison() takes."""
+    red, blue = c[0].split(" vs ", 1)
+    odds = re.match(r"([+-]\d+) / ([+-]\d+)", c[4]) if len(c) >= 7 else None
+    result = c[-2]
+    if c[-1] == "?":
+        actual = None
+    elif result in _VOID_METHODS:
+        actual = {"winner": "", "method": result}
+    else:
+        actual = {"winner": re.sub(r"\s*\(.*$", "", result), "method": ""}
+    conf = float(c[2].rstrip("%")) / 100
+    return {"fight_key": c[0], "red_name": red, "blue_name": blue, "pred_winner": c[1],
+            "conf": c[2], "conf_val": conf, "is_fifty": c[-1] == "--", "correct": c[-1], "actual": actual,
+            "odds_red": int(odds.group(1)) if odds else None,
+            "odds_blue": int(odds.group(2)) if odds else None}
+
+
+def _table_fight_rows(md: str) -> list[dict]:
+    """Every row of a scored event's predictions table, as _table_fight_row() dicts, in card order."""
+    out = []
     for line in md.splitlines():
         c = [x.strip() for x in line.strip().strip("|").split("|")]
-        if len(c) < 6 or " vs " not in c[0] or c[-1] not in ("YES", "NO"):
-            continue
-        red, blue = c[0].split(" vs ", 1)
-        pick, ok = c[1], c[-1] == "YES"
-        conf = float(c[2].rstrip("%")) / 100
-        rec["n"] += 1
-        rec["model_ok"] += ok
-        if conf >= min_confidence:
-            rec["hc_n"] += 1
-            rec["hc_ok"] += ok
-        odds = re.match(r"([+-]\d+) / ([+-]\d+)", c[4]) if len(c) >= 7 else None
-        if odds and odds.group(1) != odds.group(2):
-            favorite = red if int(odds.group(1)) < int(odds.group(2)) else blue
-            winner = re.sub(r"\s*\(.*$", "", c[-2])
-            rec["fav_n"] += 1
-            rec["fav_ok"] += _sim(favorite, winner) > 0.6
-            rec["fav_model_ok"] += ok
-            if _sim(pick, favorite) <= 0.6:
-                rec["against"] += 1
-                rec["against_ok"] += ok
-    if not rec["n"]:
+        # the predictions table (not the P/L table: its 3rd column is odds, not a confidence)
+        if (len(c) >= 6 and " vs " in c[0] and re.fullmatch(r"\d+(\.\d+)?%", c[2])
+                and c[-1] in ("YES", "NO", "PUSH", "--", "?")):
+            out.append(_table_fight_row(c))
+    return out
+
+
+def _event_record(md: str, min_confidence: float) -> dict | None:
+    """
+    Re-count one scored event from its predictions table: model, high-conf and
+    favorite accuracy, and the model-vs-favorite P/L over every fight with odds
+    (_bet_comparison) -- recomputed from the table, not read from the summary
+    text, so every event is counted the same way whenever it was scored.
+    """
+    table_rows = _table_fight_rows(md)
+    graded = [s for s in table_rows if s["correct"] in ("YES", "NO")]
+    if not graded:
         return None
-    for key, label in (("pl", "Net P/L"), ("fav_pl", "Favorite on the same fights"),
-                       ("all_fav_pl", r"Always backing the favorite \(.*?\)")):
-        m = re.search(label + r": ([+-])EUR ([\d.]+) on EUR ([\d.]+) staked", md)
-        if m:
-            rec[key] = float(m.group(2)) * (1 if m.group(1) == "+" else -1)
-            rec[key.replace("pl", "staked")] = float(m.group(3))
+    hc = [s for s in graded if s["conf_val"] >= min_confidence]
+    fav = _favorite_baseline(table_rows)
+    rec = {"model_ok": sum(s["correct"] == "YES" for s in graded), "n": len(graded),
+           "hc_ok": sum(s["correct"] == "YES" for s in hc), "hc_n": len(hc),
+           "fav_ok": fav["fav_ok"], "fav_model_ok": fav["model_ok"], "fav_n": fav["n"],
+           "against": fav["against"], "against_ok": fav["against_ok"]}
+    cmp = _bet_comparison(table_rows, min_confidence)
+    rec.update({"pl_n": cmp["n"], "bets": cmp["bets"], "pl": cmp["pl"], "staked": cmp["staked"],
+                "fav_pl": cmp["fav_pl"], "fav_staked": cmp["fav_staked"]})
     return rec
 
 
@@ -617,48 +692,47 @@ def write_summary(min_confidence: float = MIN_CONFIDENCE) -> Path:
     rows = []
     events = _scored_events(min_confidence)
     tot = summary_totals(min_confidence, events)
+    roi = lambda pl, staked: f"{pl / staked:+.1%}" if staked else "--"
     for md_path, title, rec in events:
-        roi = f"{rec['pl'] / rec['staked']:+.1%}" if rec["staked"] else "--"
-        fav_roi = f"{rec['fav_pl'] / rec['fav_staked']:+.1%}" if rec["fav_staked"] else "--"
-        all_roi = f"{rec['all_fav_pl'] / rec['all_fav_staked']:+.1%}" if rec["all_fav_staked"] else "--"
         rows.append(f"| {md_path.parent.name[:10]} | {title} | {pct(rec['model_ok'], rec['n'])} "
                     f"| {pct(rec['hc_ok'], rec['hc_n'])} | {pct(rec['fav_model_ok'], rec['fav_n'])} "
                     f"| {pct(rec['fav_ok'], rec['fav_n'])} | {rec['against_ok']}/{rec['against']} "
-                    f"| {rec['pl']:+.2f} | {roi} | {rec['fav_pl']:+.2f} | {fav_roi} "
-                    f"| {rec['all_fav_pl']:+.2f} | {all_roi} |")
+                    f"| {rec['bets']}/{rec['pl_n']} | {rec['pl']:+.2f} | {roi(rec['pl'], rec['staked'])} "
+                    f"| {rec['fav_pl']:+.2f} | {roi(rec['fav_pl'], rec['fav_staked'])} "
+                    f"| {rec['pl'] - rec['fav_pl']:+.2f} |")
     if not rows:
         return SUMMARY_PATH
     t = tot
-    roi = f"{t['pl'] / t['staked']:+.1%}" if t["staked"] else "--"
-    fav_roi = f"{t['fav_pl'] / t['fav_staked']:+.1%}" if t["fav_staked"] else "--"
-    all_roi = f"{t['all_fav_pl'] / t['all_fav_staked']:+.1%}" if t["all_fav_staked"] else "--"
     gap = (t["fav_model_ok"] - t["fav_ok"]) / t["fav_n"] if t["fav_n"] else 0.0
     text = "\n".join([
         "# Prediction track record",
         "",
         f"Regenerated by `scripts/score_event.py` after every scored event ({date.today().isoformat()}). "
         "Favorite = the sportsbook favorite on BestFightOdds; the model only adds value where it beats it. "
-        f"P/L is EUR 1 flat: the model on its >={min_confidence:.0%} picks, the favorite on those same fights, "
-        "and \"always favorite\" on every fight with odds. Draws / no contests are pushes (stake returned).",
+        f"P/L is EUR 1 flat over every fight with odds: the model bets its >={min_confidence:.0%} picks and "
+        "passes on the rest (not betting is one of its decisions, P/L 0), the favorite is backed in every fight. "
+        "Draws / no contests are pushes (stake returned).",
         "",
         f"**{len(rows)} events: model {pct(t['model_ok'], t['n'])} | high-confidence (>={min_confidence:.0%}) "
         f"{pct(t['hc_ok'], t['hc_n'])} | on fights with odds, model {pct(t['fav_model_ok'], t['fav_n'])} vs "
         f"favorite {pct(t['fav_ok'], t['fav_n'])} ({gap:+.1%}) | against the favorite: right "
         f"{t['against_ok']}/{t['against']}**",
         "",
-        f"**P/L: model {t['pl']:+.2f} EUR on {t['staked']:.0f} staked ({roi}) | favorite on the same fights "
-        f"{t['fav_pl']:+.2f} EUR on {t['fav_staked']:.0f} ({fav_roi}) | always favorite "
-        f"{t['all_fav_pl']:+.2f} EUR on {t['all_fav_staked']:.0f} ({all_roi})**",
+        f"**P/L over {t['pl_n']} fights with odds: model {t['pl']:+.2f} EUR ({t['bets']} bets, "
+        f"{t['staked']:.0f} staked, ROI {roi(t['pl'], t['staked'])}) | favorite {t['fav_pl']:+.2f} EUR "
+        f"({t['fav_staked']:.0f} staked, ROI {roi(t['fav_pl'], t['fav_staked'])}) | model vs favorite "
+        f"{t['pl'] - t['fav_pl']:+.2f} EUR**",
         "",
         f"| Date | Event | Model | High-conf (>={min_confidence:.0%}) | Model (fights with odds) | Favorite "
-        "| Against favorite (right/picks) | Model P/L (EUR) | Model ROI | Fav P/L, same fights | Fav ROI "
-        "| Always-fav P/L | Always-fav ROI |",
+        "| Against favorite (right/picks) | Model bets / fights with odds | Model P/L (EUR) | Model ROI "
+        "| Favorite P/L (EUR) | Favorite ROI | Model - favorite (EUR) |",
         "|---|---|---|---|---|---|---|---|---|---|---|---|---|",
         *rows,
         f"| **Total** | | **{pct(t['model_ok'], t['n'])}** | **{pct(t['hc_ok'], t['hc_n'])}** "
         f"| **{pct(t['fav_model_ok'], t['fav_n'])}** | **{pct(t['fav_ok'], t['fav_n'])}** "
-        f"| **{t['against_ok']}/{t['against']}** | **{t['pl']:+.2f}** | **{roi}** "
-        f"| **{t['fav_pl']:+.2f}** | **{fav_roi}** | **{t['all_fav_pl']:+.2f}** | **{all_roi}** |",
+        f"| **{t['against_ok']}/{t['against']}** | **{t['bets']}/{t['pl_n']}** | **{t['pl']:+.2f}** "
+        f"| **{roi(t['pl'], t['staked'])}** | **{t['fav_pl']:+.2f}** | **{roi(t['fav_pl'], t['fav_staked'])}** "
+        f"| **{t['pl'] - t['fav_pl']:+.2f}** |",
         "",
     ])
     SUMMARY_PATH.write_text(text, encoding="utf-8")
@@ -670,7 +744,7 @@ def main() -> None:
     parser.add_argument("--json", default=None, help="Prediction JSON path (default: auto-detect)")
     parser.add_argument(
         "--min-confidence", type=float, default=MIN_CONFIDENCE,
-        help=f"Confidence threshold (0-1) for the high-confidence breakout and P/L gating (default: {MIN_CONFIDENCE})",
+        help=f"Confidence threshold (0-1) for the high-confidence breakout and the picks the model bets; it passes on the rest, and the favorite is backed in every fight with odds (default: {MIN_CONFIDENCE})",
     )
     parser.add_argument(
         "--rescore", action="store_true",
@@ -680,10 +754,18 @@ def main() -> None:
         "--summary-only", action="store_true",
         help="Only regenerate predictions/SUMMARY.md from the already-scored events",
     )
+    parser.add_argument(
+        "--rewrite-summaries", action="store_true",
+        help="Rebuild every scored event's Post-Event Summary from its predictions table (offline), "
+             "then predictions/SUMMARY.md",
+    )
     args = parser.parse_args()
     if args.rescore and not args.json:
         parser.error("--rescore requires --json")
-    if args.summary_only:
+    if args.rewrite_summaries:
+        n = sum(rewrite_summary(p, args.min_confidence) for p in sorted(PREDICTIONS_DIR.glob("*/*.md")))
+        print(f"Rewrote {n} event summaries")
+    if args.summary_only or args.rewrite_summaries:
         print(f"Wrote {write_summary(args.min_confidence)}")
         _write_feed(args.min_confidence)
         return

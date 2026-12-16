@@ -35,24 +35,28 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/8 (75.0%)
 - Bookmaker favorite on the same 8 fights: 8/8 (100.0%) -- model 6/8 (75.0%)
 - Model picked against the favorite in 2 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 9 fights with odds): +EUR 3.51 on EUR 9 staked (+39.0% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 9 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Mateusz Gamrot vs Quillan Salkilld | Quillan Salkilld | 1.60 | Win | +EUR 0.60 | Quillan Salkilld (1.60) | +EUR 0.60 |
 | Diego Ferreira vs Billy Quarantillo | Billy Quarantillo | 2.48 | Loss | -EUR 1.00 | Diego Ferreira (1.57) | +EUR 0.57 |
 | Darren Elkins vs Yadier del Valle | Yadier del Valle | 1.10 | Win | +EUR 0.10 | Yadier del Valle (1.10) | +EUR 0.10 |
 | Amanda Lemos vs Alexia Thainara | Alexia Thainara | 1.31 | Win | +EUR 0.31 | Alexia Thainara (1.31) | +EUR 0.31 |
+| Billy Ray Goff vs Ty Miller | No bet (50.0%) | -- | -- | -- | Ty Miller (1.22) | +EUR 0.22 |
 | Steven Asplund vs Guilherme Pat | Guilherme Pat | 3.40 | Loss | -EUR 1.00 | Steven Asplund (1.34) | +EUR 0.34 |
 | Diyar Nurgozhay vs Bruno Lopes | Diyar Nurgozhay | 1.60 | Win | +EUR 0.60 | Diyar Nurgozhay (1.60) | +EUR 0.60 |
 | Miles Johns vs Gianni Vazquez | Miles Johns | 1.48 | Win | +EUR 0.48 | Miles Johns (1.48) | +EUR 0.48 |
 | Juliana Miller vs Ravena Oliveira | Juliana Miller | 1.29 | Win | +EUR 0.29 | Juliana Miller (1.29) | +EUR 0.29 |
 
-**Net P/L: +EUR 0.38 on EUR 8 staked (+4.7% ROI)**
+**Model: +EUR 0.38 on EUR 8 staked (+4.8% ROI) -- 8 bet(s) in 9 fights**
 
-**Favorite on the same fights: +EUR 3.29 on EUR 8 staked (+41.1% ROI)**
+**Favorite on all 9 fights: +EUR 3.51 on EUR 9 staked (+39.0% ROI)**
+
+**Model vs favorite: -EUR 3.13**
 
 ## Raw Model Output
 

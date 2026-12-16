@@ -38,11 +38,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/11 (54.5%)
 - Bookmaker favorite on the same 11 fights: 9/11 (81.8%) -- model 6/11 (54.5%)
 - Model picked against the favorite in 3 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 12 fights with odds): +EUR 2.31 on EUR 11 staked (+21.0% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 12 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Ciryl Gane vs Josh Hokit | Josh Hokit | 2.80 | Loss | -EUR 1.00 | Ciryl Gane (1.47) | +EUR 0.47 |
 | Kayla Harrison vs Amanda Nunes | Kayla Harrison | 1.63 | Win | +EUR 0.63 | Kayla Harrison (1.63) | +EUR 0.63 |
@@ -57,9 +58,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Macy Chiasson vs Bia Mesquita | Bia Mesquita | 1.39 | Win | +EUR 0.39 | Bia Mesquita (1.39) | +EUR 0.39 |
 | Alatengheili vs Juan Diaz | Juan Diaz | 1.20 | Win | +EUR 0.20 | Juan Diaz (1.20) | +EUR 0.20 |
 
-**Net P/L: -EUR 2.59 on EUR 11 staked (-23.5% ROI)**
+**Model: -EUR 2.59 on EUR 11 staked (-23.5% ROI) -- 12 bet(s) in 12 fights**
 
-**Favorite on the same fights: +EUR 2.31 on EUR 11 staked (+21.0% ROI)**
+**Favorite on all 12 fights: +EUR 2.31 on EUR 11 staked (+21.0% ROI)**
+
+**Model vs favorite: -EUR 4.90**
 
 ## Raw Model Output
 

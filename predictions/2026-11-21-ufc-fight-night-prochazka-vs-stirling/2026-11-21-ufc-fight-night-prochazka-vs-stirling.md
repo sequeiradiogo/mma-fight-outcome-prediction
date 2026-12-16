@@ -36,11 +36,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 8/10 (80.0%)
 - Bookmaker favorite on the same 10 fights: 6/10 (60.0%) -- model 8/10 (80.0%)
 - Model picked against the favorite in 4 fight(s), right in 3
-- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 0.78 on EUR 10 staked (-7.8% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Jiri Prochazka vs Navajo Stirling | Navajo Stirling | 1.47 | Win | +EUR 0.47 | Navajo Stirling (1.47) | +EUR 0.47 |
 | Aljamain Sterling vs Kevin Vallejos | Kevin Vallejos | 1.79 | Win | +EUR 0.79 | Kevin Vallejos (1.79) | +EUR 0.79 |
@@ -53,9 +54,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Jake Matthews vs Tahir Abdullayev | Tahir Abdullayev | 3.05 | Win | +EUR 2.05 | Jake Matthews (1.40) | -EUR 1.00 |
 | Nikolas Motta vs Dom Mar Fan | Dom Mar Fan | 1.60 | Win | +EUR 0.60 | Dom Mar Fan (1.60) | +EUR 0.60 |
 
-**Net P/L: +EUR 6.66 on EUR 10 staked (+66.6% ROI)**
+**Model: +EUR 6.66 on EUR 10 staked (+66.6% ROI) -- 10 bet(s) in 10 fights**
 
-**Favorite on the same fights: -EUR 0.78 on EUR 10 staked (-7.8% ROI)**
+**Favorite on all 10 fights: -EUR 0.78 on EUR 10 staked (-7.8% ROI)**
+
+**Model vs favorite: +EUR 7.44**
 
 ## Raw Model Output
 

@@ -33,22 +33,26 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 3/6 (50.0%)
 - Bookmaker favorite on the same 7 fights: 3/7 (42.9%) -- model 3/7 (42.9%)
 - Model picked against the favorite in 0 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 7 fights with odds): -EUR 2.34 on EUR 7 staked (-33.4% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 7 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Joaquin Buckley vs Mike Malott | Mike Malott | 1.76 | Win | +EUR 0.76 | Mike Malott (1.76) | +EUR 0.76 |
 | Erin Blanchfield vs Jasmine Jasudavicius | Erin Blanchfield | 1.30 | Loss | -EUR 1.00 | Erin Blanchfield (1.30) | -EUR 1.00 |
 | Marc-Andre Barriault vs Kyle Daukaus | Kyle Daukaus | 1.50 | Loss | -EUR 1.00 | Kyle Daukaus (1.50) | -EUR 1.00 |
 | Mandel Nallo vs Nate Landwehr | Mandel Nallo | 1.34 | Win | +EUR 0.34 | Mandel Nallo (1.34) | +EUR 0.34 |
+| Tanner Boser vs Jhonata Diniz | No bet (52.7%) | -- | -- | -- | Jhonata Diniz (1.46) | -EUR 1.00 |
 | Chad Anheliger vs Steven Koslow | Steven Koslow | 1.56 | Win | +EUR 0.56 | Steven Koslow (1.56) | +EUR 0.56 |
 | Melissa Croden vs Chelsea Chandler | Melissa Croden | 1.28 | Loss | -EUR 1.00 | Melissa Croden (1.28) | -EUR 1.00 |
 
-**Net P/L: -EUR 1.34 on EUR 6 staked (-22.3% ROI)**
+**Model: -EUR 1.34 on EUR 6 staked (-22.3% ROI) -- 6 bet(s) in 7 fights**
 
-**Favorite on the same fights: -EUR 1.34 on EUR 6 staked (-22.3% ROI)**
+**Favorite on all 7 fights: -EUR 2.34 on EUR 7 staked (-33.4% ROI)**
+
+**Model vs favorite: +EUR 1.00**
 
 ## Raw Model Output
 

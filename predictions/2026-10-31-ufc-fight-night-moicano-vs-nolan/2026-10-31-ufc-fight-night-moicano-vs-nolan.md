@@ -36,16 +36,17 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/10 (60.0%)
 - Bookmaker favorite on the same 10 fights: 7/10 (70.0%) -- model 6/10 (60.0%)
 - Model picked against the favorite in 3 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 0.01 on EUR 10 staked (-0.1% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Renato Moicano vs Tom Nolan | Tom Nolan | 2.16 | Win | +EUR 1.16 | Renato Moicano (1.74) | -EUR 1.00 |
 | Randy Brown vs Jacobe Smith | Jacobe Smith | 1.36 | Win | +EUR 0.36 | Jacobe Smith (1.36) | +EUR 0.36 |
 | Ode Osbourne vs Cody Durden | Cody Durden | 1.85 | Win | +EUR 0.85 | Cody Durden (1.85) | +EUR 0.85 |
-| Yana Santos vs Luana Santos | Luana Santos | 3.75 | Win | +EUR 2.75 | Luana Santos (1.29) | +EUR 0.29 |
+| Yana Santos vs Luana Santos | Luana Santos | 1.29 | Win | +EUR 0.29 | Luana Santos (1.29) | +EUR 0.29 |
 | Jean-Paul Lebosnoyani vs Farman Hasanov | Farman Hasanov | 3.40 | Loss | -EUR 1.00 | Jean-Paul Lebosnoyani (1.34) | +EUR 0.34 |
 | Francis Marshall vs Dakota Hope | Francis Marshall | 1.48 | Loss | -EUR 1.00 | Francis Marshall (1.48) | -EUR 1.00 |
 | Rodrigo Sezinando vs Theodor Berggren | Theodor Berggren | 2.50 | Loss | -EUR 1.00 | Rodrigo Sezinando (1.56) | +EUR 0.56 |
@@ -53,9 +54,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Zach Reese vs Mickey Gall | Zach Reese | 1.25 | Win | +EUR 0.25 | Zach Reese (1.25) | +EUR 0.25 |
 | Talita Alencar vs Piera Rodriguez | Piera Rodriguez | 1.34 | Win | +EUR 0.34 | Piera Rodriguez (1.34) | +EUR 0.34 |
 
-**Net P/L: +EUR 1.71 on EUR 10 staked (+17.1% ROI)**
+**Model: -EUR 0.75 on EUR 10 staked (-7.5% ROI) -- 10 bet(s) in 10 fights**
 
-**Favorite on the same fights: -EUR 0.01 on EUR 10 staked (-0.1% ROI)**
+**Favorite on all 10 fights: -EUR 0.01 on EUR 10 staked (-0.1% ROI)**
+
+**Model vs favorite: -EUR 0.74**
 
 ## Raw Model Output
 

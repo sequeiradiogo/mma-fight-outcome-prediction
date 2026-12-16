@@ -462,6 +462,19 @@ class TestRescore:
         assert text.count("**Result:") == 1
         assert text.count("| Scored:") == 1
 
+    def test_rewrite_summary_matches_fresh_scoring(self, tmp_path):
+        """The offline rewrite (from the table) gives the same block as scoring (from results + odds)."""
+        from scripts.score_event import score_markdown, rewrite_summary
+        md = tmp_path / "e.md"
+        md.write_text(_UNSCORED_MD, encoding="utf-8")
+        assert not rewrite_summary(md)  # not scored yet
+        score_markdown(md, _PREDICTIONS, _RESULTS, {"Ann Red vs Bea Blue": (+150, -180)})
+        scored = md.read_text(encoding="utf-8")
+        md.write_text(scored.replace("**Model vs favorite: +EUR 2.50**", "**stale summary text**"),
+                      encoding="utf-8")
+        assert rewrite_summary(md)
+        assert md.read_text(encoding="utf-8") == scored
+
 
 # ══════════════════════════════════════════════════════════════════════════════
 # 3. _insert_new_data against a temp DB
@@ -793,12 +806,75 @@ class TestFavoriteBaseline:
         score_markdown(md, _PREDICTIONS, _RESULTS, {"Ann Red vs Bea Blue": (+150, -180)})
         text = md.read_text(encoding="utf-8")
         assert "| Bea Blue (1.56) | -EUR 1.00 |" in text
-        assert "**Net P/L: +EUR 1.50 on EUR 1 staked (+150.0% ROI)**" in text
-        assert "**Favorite on the same fights: -EUR 1.00 on EUR 1 staked (-100.0% ROI)**" in text
-        assert "Always backing the favorite (EUR 1 on all 1 fights with odds): -EUR 1.00" in text
+        assert "**Model: +EUR 1.50 on EUR 1 staked (+150.0% ROI) -- 1 bet(s) in 1 fights**" in text
+        assert "**Favorite on all 1 fights: -EUR 1.00 on EUR 1 staked (-100.0% ROI)**" in text
+        assert "**Model vs favorite: +EUR 2.50**" in text
         rec = _event_record(text, 0.55)
         assert (rec["pl"], rec["staked"], rec["fav_pl"], rec["fav_staked"]) == (1.5, 1.0, -1.0, 1.0)
-        assert (rec["all_fav_pl"], rec["all_fav_staked"]) == (-1.0, 1.0)
+        assert (rec["pl_n"], rec["bets"]) == (1, 1)
+
+    def test_fights_the_model_passes_on_still_count(self, tmp_path):
+        """Not betting is a model decision: the favorite is staked in every fight with odds."""
+        from scripts.score_event import score_markdown, _event_record
+        md = tmp_path / "e.md"
+        md.write_text(_UNSCORED_MD.replace(
+            "| Ann Red vs Bea Blue | Ann Red | 70.0% | Decision (60%) / KO/TKO (30%) |",
+            "| Ann Red vs Bea Blue | Ann Red | 70.0% | Decision (60%) / KO/TKO (30%) |\n"
+            "| Cid Red vs Dan Blue | Dan Blue | 52.0% | Decision (55%) / KO/TKO (35%) |\n"
+            "| Eve Red vs Fay Blue | Eve Red | 60.0% | Decision (55%) / KO/TKO (35%) |"), encoding="utf-8")
+        preds = _PREDICTIONS + [
+            {"red_name": "Cid Red", "blue_name": "Dan Blue", "winner": "Dan Blue",
+             "red_prob": 48.0, "blue_prob": 52.0, "finish_str": "Decision (55%) / KO/TKO (35%)"},
+            {"red_name": "Eve Red", "blue_name": "Fay Blue", "winner": "Eve Red",
+             "red_prob": 60.0, "blue_prob": 40.0, "finish_str": "Decision (55%) / KO/TKO (35%)"},
+        ]
+        results = _RESULTS + [{"winner": "Cid Red", "loser": "Dan Blue", "method": "KO/TKO", "round": 1},
+                              {"winner": "Eve Red", "loser": "Fay Blue", "method": "KO/TKO", "round": 2}]
+        # Ann Red -198 fav wins (model bets, +0.50); Cid Red -150 fav wins (model passes, 52%);
+        # Eve Red has no odds -> not a fight anyone can bet
+        score_markdown(md, preds, results, {"Ann Red vs Bea Blue": (-198, 166),
+                                            "Cid Red vs Dan Blue": (-150, 130)})
+        text = md.read_text(encoding="utf-8")
+        assert "| Cid Red vs Dan Blue | No bet (52.0%) | -- | -- | -- | Cid Red (1.67) | +EUR 0.67 |" in text
+        assert "Eve Red vs Fay Blue | Eve Red | 1." not in text
+        assert "**Model: +EUR 0.50 on EUR 1 staked (+50.0% ROI) -- 1 bet(s) in 2 fights**" in text
+        assert "**Favorite on all 2 fights: +EUR 1.17 on EUR 2 staked (+58.5% ROI)**" in text
+        assert "**Model vs favorite: -EUR 0.67**" in text
+        rec = _event_record(text, 0.55)
+        assert (rec["pl_n"], rec["bets"], rec["pl"], rec["staked"]) == (2, 1, 0.5, 1.0)
+        assert (rec["fav_pl"], rec["fav_staked"]) == (1.17, 2.0)
+        # a lower threshold makes the model bet the 52% pick too, from the same table
+        rec = _event_record(text, 0.50)
+        assert (rec["bets"], rec["pl"], rec["staked"]) == (2, -0.5, 2.0)
+
+
+class TestSharedSurname:
+    def test_bet_goes_on_the_picked_fighter_at_her_price(self, tmp_path):
+        """Yana Santos vs Luana Santos (2026-10-31): both names clear a 0.6 similarity floor, which
+        staked the model's Luana pick at Yana's +275 and scored it as a win at that price."""
+        from scripts.score_event import score_markdown, _event_record
+        md = tmp_path / "e.md"
+        md.write_text(_UNSCORED_MD.replace("Ann Red vs Bea Blue | Ann Red | 70.0%",
+                                           "Yana Santos vs Luana Santos | Luana Santos | 91.4%"),
+                      encoding="utf-8")
+        preds = [{"red_name": "Yana Santos", "blue_name": "Luana Santos", "winner": "Luana Santos",
+                  "red_prob": 8.6, "blue_prob": 91.4, "finish_str": "Decision (71%) / Submission (16%)"}]
+        results = [{"winner": "Luana Santos", "loser": "Yana Santos", "method": "Decision - Unanimous", "round": 3}]
+        score_markdown(md, preds, results, {"Yana Santos vs Luana Santos": (275, -340)})
+        text = md.read_text(encoding="utf-8")
+        assert "| +275 / -340 | Luana Santos (Dec) | YES |" in text
+        assert ("| Yana Santos vs Luana Santos | Luana Santos | 1.29 | Win | +EUR 0.29 "
+                "| Luana Santos (1.29) | +EUR 0.29 |") in text
+        rec = _event_record(text, 0.55)
+        assert (rec["pl"], rec["fav_pl"], rec["fav_ok"], rec["against"]) == (0.29, 0.29, 1, 0)
+
+        # the underdog winning is a loss for both
+        results = [{"winner": "Yana Santos", "loser": "Luana Santos", "method": "KO/TKO", "round": 1}]
+        score_markdown(md, preds, results, {"Yana Santos vs Luana Santos": (275, -340)}, rescore=True)
+        text = md.read_text(encoding="utf-8")
+        assert "| Yana Santos (KO R1) | NO |" in text
+        rec = _event_record(text, 0.55)
+        assert (rec["pl"], rec["fav_pl"], rec["fav_ok"]) == (-1.0, -1.0, 0)
 
 
 class TestDrawScoring:
@@ -813,7 +889,8 @@ class TestDrawScoring:
         assert "| Draw | PUSH |" in text
         assert "**Result: N/A** *(1 excluded: draw/NC)*" in text
         assert "| Push | +EUR 0.00 | Ann Red (1.50) | +EUR 0.00 |" in text
-        assert "**Net P/L: +EUR 0.00 on EUR 0 staked (+0.0% ROI)**" in text
+        assert "**Model: +EUR 0.00 on EUR 0 staked (+0.0% ROI) -- 1 bet(s) in 1 fights**" in text
+        assert "**Favorite on all 1 fights: +EUR 0.00 on EUR 0 staked (+0.0% ROI)**" in text
         assert "*Bookmaker favorite:" not in text
         assert _event_record(text, 0.55) is None  # nothing gradeable
 

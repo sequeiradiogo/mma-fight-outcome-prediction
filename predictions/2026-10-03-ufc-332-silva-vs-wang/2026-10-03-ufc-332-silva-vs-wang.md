@@ -36,24 +36,29 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 5/8 (62.5%)
 - Bookmaker favorite on the same 10 fights: 9/10 (90.0%) -- model 5/10 (50.0%)
 - Model picked against the favorite in 4 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 10 fights with odds): +EUR 3.56 on EUR 10 staked (+35.6% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Natalia Silva vs Wang Cong | Natalia Silva | 1.50 | Win | +EUR 0.50 | Natalia Silva (1.50) | +EUR 0.50 |
 | Deiveson Figueiredo vs Payton Talbott | Payton Talbott | 1.15 | Win | +EUR 0.15 | Payton Talbott (1.15) | +EUR 0.15 |
+| King Green vs Esteban Ribovics | No bet (53.0%) | -- | -- | -- | Esteban Ribovics (1.53) | +EUR 0.53 |
 | Ateba Gautier vs Roman Kopylov | Ateba Gautier | 1.44 | Loss | -EUR 1.00 | Ateba Gautier (1.44) | -EUR 1.00 |
 | Imanol Rodriguez vs Alden Coria | Imanol Rodriguez | 1.73 | Win | +EUR 0.73 | Imanol Rodriguez (1.73) | +EUR 0.73 |
 | Damian Pinas vs Andrey Pulyaev | Damian Pinas | 1.17 | Win | +EUR 0.17 | Damian Pinas (1.17) | +EUR 0.17 |
 | Johnny Walker vs Mick Parkin | Mick Parkin | 1.96 | Loss | -EUR 1.00 | Johnny Walker (1.89) | +EUR 0.89 |
+| Rafael Dos Anjos vs Alexander Hernandez | No bet (52.1%) | -- | -- | -- | Alexander Hernandez (1.34) | +EUR 0.34 |
 | Marvin Vettori vs Ismail Naurdiev | Ismail Naurdiev | 1.81 | Win | +EUR 0.81 | Ismail Naurdiev (1.81) | +EUR 0.81 |
 | Court McGee vs Eric Nolan | Court McGee | 2.90 | Loss | -EUR 1.00 | Eric Nolan (1.44) | +EUR 0.44 |
 
-**Net P/L: -EUR 0.64 on EUR 8 staked (-8.0% ROI)**
+**Model: -EUR 0.64 on EUR 8 staked (-8.0% ROI) -- 8 bet(s) in 10 fights**
 
-**Favorite on the same fights: +EUR 2.69 on EUR 8 staked (+33.6% ROI)**
+**Favorite on all 10 fights: +EUR 3.56 on EUR 10 staked (+35.6% ROI)**
+
+**Model vs favorite: -EUR 4.20**
 
 ## Raw Model Output
 

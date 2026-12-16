@@ -37,11 +37,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 8/11 (72.7%)
 - Bookmaker favorite on the same 11 fights: 7/11 (63.6%) -- model 8/11 (72.7%)
 - Model picked against the favorite in 1 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 11 fights with odds): -EUR 1.60 on EUR 11 staked (-14.5% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 11 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Waldo Cortes Acosta vs Johnny Walker | Waldo Cortes Acosta | 1.44 | Loss | -EUR 1.00 | Waldo Cortes Acosta (1.44) | -EUR 1.00 |
 | Tatiana Suarez vs Virna Jandiroba | Tatiana Suarez | 1.50 | Win | +EUR 0.50 | Tatiana Suarez (1.50) | +EUR 0.50 |
@@ -55,9 +56,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Seokhyeon Ko vs Wellington Turman | Seokhyeon Ko | 1.15 | Win | +EUR 0.15 | Seokhyeon Ko (1.15) | +EUR 0.15 |
 | Jonny Parsons vs Jose Souza | Jose Souza | 1.51 | Win | +EUR 0.51 | Jose Souza (1.51) | +EUR 0.51 |
 
-**Net P/L: +EUR 0.40 on EUR 11 staked (+3.6% ROI)**
+**Model: +EUR 0.40 on EUR 11 staked (+3.6% ROI) -- 11 bet(s) in 11 fights**
 
-**Favorite on the same fights: -EUR 1.60 on EUR 11 staked (-14.5% ROI)**
+**Favorite on all 11 fights: -EUR 1.60 on EUR 11 staked (-14.5% ROI)**
+
+**Model vs favorite: +EUR 2.00**
 
 ## Raw Model Output
 
