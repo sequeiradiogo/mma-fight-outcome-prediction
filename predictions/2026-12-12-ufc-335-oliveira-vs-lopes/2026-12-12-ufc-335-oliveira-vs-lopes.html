@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>UFC 335: Oliveira vs. Lopes -- December 12, 2026</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f0f0f; color: #e0e0e0; }
+  header { background: #1a1a1a; border-bottom: 2px solid #c0392b; padding: 18px 32px; }
+  header h1 { font-size: 1.5rem; color: #fff; }
+  header p  { font-size: 0.85rem; color: #888; margin-top: 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 16px 32px 0; background: #141414; }
+  .tab-btn {
+    padding: 7px 14px; border: 1px solid #333; border-radius: 4px;
+    background: #1e1e1e; color: #bbb; cursor: pointer; font-size: 0.78rem;
+    transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover  { background: #2a2a2a; color: #fff; }
+  .tab-btn.active { background: #c0392b; color: #fff; border-color: #c0392b; }
+  .panel { display: none; padding: 24px 32px; }
+  .panel.active { display: block; }
+  .fight-header { display: flex; align-items: center; justify-content: space-between;
+                   margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+  .fighter-card { text-align: center; min-width: 180px; }
+  .fighter-name { font-size: 1.3rem; font-weight: bold; }
+  .fighter-elo  { font-size: 0.82rem; color: #888; margin-top: 2px; }
+  .win-prob     { font-size: 2rem; font-weight: bold; margin-top: 6px; }
+  .red-col  { color: #e74c3c; }
+  .blue-col { color: #3498db; }
+  .vs-block { text-align: center; }
+  .vs-label { font-size: 1.1rem; color: #555; }
+  .winner-tag { font-size: 0.85rem; color: #2ecc71; margin-top: 6px; font-weight: bold; }
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 780px) { .charts-row { grid-template-columns: 1fr; } }
+  .chart-box { background: #1a1a1a; border-radius: 8px; padding: 12px; }
+  .chart-title { font-size: 0.82rem; color: #888; text-transform: uppercase;
+                  letter-spacing: 0.06em; margin-bottom: 8px; }
+  .meta-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+  .meta-card { background: #1a1a1a; border-radius: 8px; padding: 14px 20px; flex: 1; min-width: 160px; }
+  .meta-card h4 { font-size: 0.75rem; color: #666; text-transform: uppercase;
+                   letter-spacing: 0.06em; margin-bottom: 8px; }
+  .meta-row-inner { display: flex; justify-content: space-between; font-size: 0.9rem; }
+  .meta-val-r { color: #e74c3c; }
+  .meta-val-b { color: #3498db; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UFC 335: Oliveira vs. Lopes -- December 12, 2026</h1>
+  <p>Model: Ensemble (Soft Vote) &nbsp;|&nbsp; Generated: 2026-12-12 &nbsp;|&nbsp; 10 fights predicted</p>
+</header>
+
+<div class="tabs" id="tabs"></div>
+
+<div id="panels"></div>
+
+<script>
+const FIGHTS = [
+  {
+    "label": "Charles Oliveira vs Diego Lopes",
+    "red_name": "Charles Oliveira",
+    "blue_name": "Diego Lopes",
+    "winner": "Charles Oliveira",
+    "red_prob": 71.1,
+    "blue_prob": 28.9,
+    "elo_red": 1615.0,
+    "elo_blue": 1562.0,
+    "finish": [
+      0.37331169843673706,
+      0.3159695267677307,
+      0.3107188045978546
+    ],
+    "finish_str": "Decision (37%) / KO/TKO (32%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        55.6,
+        49.0,
+        39.8,
+        54.9,
+        11.1,
+        66.7
+      ],
+      "blue": [
+        47.0,
+        47.2,
+        46.7,
+        74.2,
+        40.0,
+        66.7
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        3.23,
+        3.05,
+        2.29,
+        2.0
+      ],
+      "blue": [
+        3.94,
+        4.68,
+        0.9,
+        1.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 2,
+      "blue_streak": 1,
+      "red_finish": 66.7,
+      "blue_finish": 66.7,
+      "red_sos": 1559.0,
+      "blue_sos": 1562.0
+    }
+  },
+  {
+    "label": "Alex Pereira vs Sergei Pavlovich",
+    "red_name": "Alex Pereira",
+    "blue_name": "Sergei Pavlovich",
+    "winner": "Sergei Pavlovich",
+    "red_prob": 26.2,
+    "blue_prob": 73.8,
+    "elo_red": 1608.0,
+    "elo_blue": 1559.0,
+    "finish": [
+      0.3908182680606842,
+      0.5434367060661316,
+      0.06574499607086182
+    ],
+    "finish_str": "KO/TKO (54%) / Decision (39%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        61.4,
+        52.6,
+        50.0,
+        80.0,
+        61.5,
+        33.3
+      ],
+      "blue": [
+        44.7,
+        56.2,
+        25.0,
+        75.0,
+        58.3,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        5.01,
+        3.72,
+        0.11,
+        0.0
+      ],
+      "blue": [
+        4.49,
+        3.58,
+        0.47,
+        3.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 3,
+      "red_finish": 66.7,
+      "blue_finish": 33.3,
+      "red_sos": 1567.0,
+      "blue_sos": 1523.0
+    }
+  },
+  {
+    "label": "Brandon Moreno vs Charles Johnson",
+    "red_name": "Brandon Moreno",
+    "blue_name": "Charles Johnson",
+    "winner": "Brandon Moreno",
+    "red_prob": 66.5,
+    "blue_prob": 33.5,
+    "elo_red": 1519.0,
+    "elo_blue": 1467.0,
+    "finish": [
+      0.5740342140197754,
+      0.31210803985595703,
+      0.1138576939702034
+    ],
+    "finish_str": "Decision (57%) / KO/TKO (31%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        44.0,
+        59.9,
+        41.2,
+        67.5,
+        15.8,
+        33.3
+      ],
+      "blue": [
+        49.5,
+        55.5,
+        14.6,
+        66.9,
+        18.8,
+        66.7
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        3.86,
+        3.69,
+        1.39,
+        1.0
+      ],
+      "blue": [
+        4.6,
+        3.93,
+        0.44,
+        1.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 1,
+      "blue_streak": 1,
+      "red_finish": 33.3,
+      "blue_finish": 66.7,
+      "red_sos": 1475.0,
+      "blue_sos": 1456.0
+    }
+  },
+  {
+    "label": "King Green vs Jared Gordon",
+    "red_name": "King Green",
+    "blue_name": "Jared Gordon",
+    "winner": "King Green",
+    "red_prob": 71.3,
+    "blue_prob": 28.7,
+    "elo_red": 1498.0,
+    "elo_blue": 1436.0,
+    "finish": [
+      0.5247703194618225,
+      0.3359331786632538,
+      0.13929647207260132
+    ],
+    "finish_str": "Decision (52%) / KO/TKO (34%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        53.6,
+        61.4,
+        45.0,
+        69.3,
+        16.7,
+        66.7
+      ],
+      "blue": [
+        53.4,
+        55.6,
+        34.6,
+        60.5,
+        16.7,
+        0.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        6.59,
+        3.76,
+        1.24,
+        0.0
+      ],
+      "blue": [
+        5.26,
+        4.07,
+        2.06,
+        0.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 0,
+      "red_finish": 100.0,
+      "blue_finish": 66.7,
+      "red_sos": 1439.0,
+      "blue_sos": 1464.0
+    }
+  },
+  {
+    "label": "Kyler Phillips vs Ethyn Ewing",
+    "red_name": "Kyler Phillips",
+    "blue_name": "Ethyn Ewing",
+    "winner": "Ethyn Ewing",
+    "red_prob": 47.1,
+    "blue_prob": 52.9,
+    "elo_red": 1485.0,
+    "elo_blue": 1524.0,
+    "finish": [
+      0.6155855059623718,
+      0.24234527349472046,
+      0.1420692354440689
+    ],
+    "finish_str": "Decision (62%) / KO/TKO (24%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        42.9,
+        59.0,
+        47.3,
+        75.0,
+        10.0,
+        0.0
+      ],
+      "blue": [
+        55.3,
+        63.4,
+        60.0,
+        100.0,
+        50.0,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        4.68,
+        3.84,
+        2.84,
+        0.0
+      ],
+      "blue": [
+        7.44,
+        4.53,
+        1.68,
+        2.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 2,
+      "red_finish": 0.0,
+      "blue_finish": 50.0,
+      "red_sos": 1495.0,
+      "blue_sos": 1500.0
+    }
+  },
+  {
+    "label": "Chase Hooper vs Chris Padilla",
+    "red_name": "Chase Hooper",
+    "blue_name": "Chris Padilla",
+    "winner": "Chase Hooper",
+    "red_prob": 50.2,
+    "blue_prob": 49.8,
+    "elo_red": 1441.0,
+    "elo_blue": 1527.0,
+    "finish": [
+      0.35674580931663513,
+      0.3220977187156677,
+      0.32115647196769714
+    ],
+    "finish_str": "Decision (36%) / KO/TKO (32%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        47.6,
+        40.6,
+        34.4,
+        50.0,
+        14.3,
+        33.3
+      ],
+      "blue": [
+        54.4,
+        51.5,
+        29.4,
+        83.3,
+        40.0,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        4.32,
+        3.05,
+        2.82,
+        1.0
+      ],
+      "blue": [
+        6.67,
+        4.85,
+        1.1,
+        5.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 1,
+      "blue_streak": 5,
+      "red_finish": 100.0,
+      "blue_finish": 66.7,
+      "red_sos": 1417.0,
+      "blue_sos": 1446.0
+    }
+  },
+  {
+    "label": "Chris Gutierrez vs Cody Haddon",
+    "red_name": "Chris Gutierrez",
+    "blue_name": "Cody Haddon",
+    "winner": "Cody Haddon",
+    "red_prob": 25.4,
+    "blue_prob": 74.6,
+    "elo_red": 1508.0,
+    "elo_blue": 1479.0,
+    "finish": [
+      0.6721409559249878,
+      0.21570082008838654,
+      0.11215819418430328
+    ],
+    "finish_str": "Decision (67%) / KO/TKO (22%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        57.6,
+        63.4,
+        30.8,
+        67.9,
+        21.4,
+        66.7
+      ],
+      "blue": [
+        56.3,
+        60.3,
+        40.0,
+        83.3,
+        50.0,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        4.4,
+        2.65,
+        0.3,
+        0.0
+      ],
+      "blue": [
+        8.88,
+        2.7,
+        2.7,
+        2.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 2,
+      "red_finish": 0.0,
+      "blue_finish": 50.0,
+      "red_sos": 1480.0,
+      "blue_sos": 1402.0
+    }
+  },
+  {
+    "label": "Jacqueline Cavalcanti vs Michelle Montague",
+    "red_name": "Jacqueline Cavalcanti",
+    "blue_name": "Michelle Montague",
+    "winner": "Jacqueline Cavalcanti",
+    "red_prob": 54.2,
+    "blue_prob": 45.8,
+    "elo_red": 1525.0,
+    "elo_blue": 1495.0,
+    "finish": [
+      0.658115565776825,
+      0.185967355966568,
+      0.15591706335544586
+    ],
+    "finish_str": "Decision (66%) / KO/TKO (19%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        46.8,
+        68.6,
+        0.0,
+        85.7,
+        0.0,
+        66.7
+      ],
+      "blue": [
+        48.5,
+        41.7,
+        53.8,
+        0.0,
+        0.0,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        5.3,
+        2.98,
+        0.0,
+        0.0
+      ],
+      "blue": [
+        2.77,
+        2.47,
+        3.5,
+        2.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 2,
+      "red_finish": 0.0,
+      "blue_finish": 0.0,
+      "red_sos": 1462.0,
+      "blue_sos": 1438.0
+    }
+  },
+  {
+    "label": "Malcolm Wellmaker vs John Yannis",
+    "red_name": "Malcolm Wellmaker",
+    "blue_name": "John Yannis",
+    "winner": "Malcolm Wellmaker",
+    "red_prob": 55.2,
+    "blue_prob": 44.8,
+    "elo_red": 1377.0,
+    "elo_blue": 1382.0,
+    "finish": [
+      0.3625268340110779,
+      0.5600554347038269,
+      0.0774177685379982
+    ],
+    "finish_str": "KO/TKO (56%) / Decision (36%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        48.6,
+        49.7,
+        0.0,
+        44.4,
+        40.0,
+        0.0
+      ],
+      "blue": [
+        49.4,
+        62.7,
+        0.0,
+        80.0,
+        33.3,
+        33.3
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        3.85,
+        4.15,
+        0.0,
+        0.0
+      ],
+      "blue": [
+        3.56,
+        4.07,
+        0.0,
+        0.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 0,
+      "blue_streak": 0,
+      "red_finish": 66.7,
+      "blue_finish": 66.7,
+      "red_sos": 1390.0,
+      "blue_sos": 1422.0
+    }
+  },
+  {
+    "label": "Angela Hill vs Shanelle Dyer",
+    "red_name": "Angela Hill",
+    "blue_name": "Shanelle Dyer",
+    "winner": "Shanelle Dyer",
+    "red_prob": 15.9,
+    "blue_prob": 84.1,
+    "elo_red": 1435.0,
+    "elo_blue": 1460.0,
+    "finish": [
+      0.7001335620880127,
+      0.19678270816802979,
+      0.1030837893486023
+    ],
+    "finish_str": "Decision (70%) / KO/TKO (20%)",
+    "radar": {
+      "axes": [
+        "Str acc",
+        "Str def",
+        "TD acc",
+        "TD def",
+        "Finish rate",
+        "Recent W%"
+      ],
+      "units": [
+        "%",
+        "%",
+        "%",
+        "%",
+        "%",
+        "%"
+      ],
+      "red": [
+        50.7,
+        60.5,
+        30.1,
+        72.7,
+        6.7,
+        33.3
+      ],
+      "blue": [
+        62.7,
+        59.2,
+        100.0,
+        100.0,
+        100.0,
+        100.0
+      ]
+    },
+    "bars": {
+      "stats": [
+        "Strikes/min",
+        "Str absorbed/min",
+        "TD avg/15min",
+        "Win streak"
+      ],
+      "red": [
+        5.46,
+        5.0,
+        0.76,
+        1.0
+      ],
+      "blue": [
+        10.29,
+        4.17,
+        1.67,
+        2.0
+      ],
+      "units": [
+        "/min",
+        "/min",
+        "/15min",
+        ""
+      ]
+    },
+    "form": {
+      "red_streak": 1,
+      "blue_streak": 2,
+      "red_finish": 0.0,
+      "blue_finish": 100.0,
+      "red_sos": 1450.0,
+      "blue_sos": 1354.0
+    }
+  }
+];
+const FINISH_NAMES = ["Decision", "KO/TKO", "Submission"];
+
+const RED  = '#e74c3c';
+const BLUE = '#3498db';
+
+const plotCfg = {responsive: true, displayModeBar: false};
+
+function radarLayout() {
+  return {
+    polar: {
+      bgcolor: '#1a1a1a',
+      radialaxis: { visible: true, range: [0, 100], color: '#444',
+                    gridcolor: '#333', tickfont: {color:'#555', size:9} },
+      angularaxis: { color: '#888', gridcolor: '#2a2a2a', linecolor: '#333' },
+    },
+    paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a',
+    showlegend: true,
+    legend: { font: {color:'#bbb', size:11}, bgcolor:'#1a1a1a',
+               x: 0.5, xanchor:'center', y:-0.15, orientation:'h' },
+    margin: {t:10, b:40, l:40, r:40},
+  };
+}
+
+function barLayout() {
+  return {
+    barmode: 'group',
+    paper_bgcolor: '#1a1a1a', plot_bgcolor: '#1a1a1a',
+    xaxis: { color:'#888', gridcolor:'#2a2a2a', zeroline:false },
+    yaxis: { color:'#bbb', gridcolor:'#2a2a2a', zeroline:false,
+              automargin: true, tickfont: {size: 11} },
+    legend: { font:{color:'#bbb', size:11}, bgcolor:'#1a1a1a',
+               x:0.5, xanchor:'center', y:-0.18, orientation:'h' },
+    margin: {t:10, b:50, l:10, r:20},
+  };
+}
+
+function buildPanel(f, idx) {
+  const div = document.createElement('div');
+  div.className = 'panel';
+  div.id = 'panel-' + idx;
+
+  const isRedWinner  = f.winner === f.red_name;
+  const isBlueWinner = f.winner === f.blue_name;
+
+  div.innerHTML = `
+    <div class="fight-header">
+      <div class="fighter-card">
+        <div class="fighter-name red-col">${f.red_name}</div>
+        <div class="fighter-elo">ELO ${f.elo_red}</div>
+        <div class="win-prob red-col">${f.red_prob}%</div>
+        ${isRedWinner ? '<div class="winner-tag">Model pick</div>' : ''}
+      </div>
+      <div class="vs-block">
+        <div class="vs-label">VS</div>
+      </div>
+      <div class="fighter-card">
+        <div class="fighter-name blue-col">${f.blue_name}</div>
+        <div class="fighter-elo">ELO ${f.elo_blue}</div>
+        <div class="win-prob blue-col">${f.blue_prob}%</div>
+        ${isBlueWinner ? '<div class="winner-tag">Model pick</div>' : ''}
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-box">
+        <div class="chart-title">Percentage stats (radar)</div>
+        <div id="radar-${idx}" style="height:340px"></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Volume / rate stats</div>
+        <div id="bars-${idx}" style="height:340px"></div>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div class="meta-card">
+        <h4>Recent form</h4>
+        <div class="meta-row-inner">
+          <span class="meta-val-r">${f.red_name.split(' ').pop()}</span>
+          <span class="meta-val-b">${f.blue_name.split(' ').pop()}</span>
+        </div>
+        <div class="meta-row-inner" style="margin-top:6px; font-size:0.82rem; color:#888">
+          <span>Win streak: ${f.form.red_streak}</span>
+          <span>Win streak: ${f.form.blue_streak}</span>
+        </div>
+        <div class="meta-row-inner" style="margin-top:4px; font-size:0.82rem; color:#888">
+          <span>Finish rate: ${f.form.red_finish}%</span>
+          <span>Finish rate: ${f.form.blue_finish}%</span>
+        </div>
+      </div>
+      <div class="meta-card">
+        <h4>Strength of schedule (ELO)</h4>
+        <div class="meta-row-inner">
+          <span class="meta-val-r">${f.red_name.split(' ').pop()}</span>
+          <span class="meta-val-b">${f.blue_name.split(' ').pop()}</span>
+        </div>
+        <div class="meta-row-inner" style="margin-top:6px; font-size:0.82rem; color:#888">
+          <span>${f.form.red_sos}</span>
+          <span>${f.form.blue_sos}</span>
+        </div>
+      </div>
+      ${f.finish.length ? `
+      <div class="meta-card">
+        <h4>Likely finish</h4>
+        ${FINISH_NAMES.map((n,i) => `
+        <div class="meta-row-inner" style="margin-top:${i?6:0}px; font-size:0.9rem">
+          <span>${n}</span>
+          <span style="color:#aaa">${(f.finish[i]*100).toFixed(0)}%</span>
+        </div>`).join('')}
+      </div>` : ''}
+    </div>
+  `;
+
+  return div;
+}
+
+function plotRadar(f, idx) {
+  const axes  = f.radar.axes.concat([f.radar.axes[0]]);
+  const red_r = f.radar.red.concat([f.radar.red[0]]);
+  const blue_r = f.radar.blue.concat([f.radar.blue[0]]);
+  const units = f.radar.units;
+
+  const hoverLines = (vals) => f.radar.axes.map((a,i) =>
+    `<b>${a}</b>: ${vals[i]}${units[i]}`).join('<br>');
+
+  Plotly.newPlot('radar-' + idx, [
+    {
+      type:'scatterpolar', mode:'lines+markers', name: f.red_name,
+      r: red_r, theta: axes, fill:'toself',
+      line:{color:RED, width:2}, fillcolor:'rgba(231,76,60,0.15)',
+      marker:{color:RED, size:5},
+      hovertemplate: hoverLines(f.radar.red) + '<extra>' + f.red_name + '</extra>',
+    },
+    {
+      type:'scatterpolar', mode:'lines+markers', name: f.blue_name,
+      r: blue_r, theta: axes, fill:'toself',
+      line:{color:BLUE, width:2}, fillcolor:'rgba(52,152,219,0.15)',
+      marker:{color:BLUE, size:5},
+      hovertemplate: hoverLines(f.radar.blue) + '<extra>' + f.blue_name + '</extra>',
+    },
+  ], radarLayout(), plotCfg);
+}
+
+function plotBars(f, idx) {
+  const stats = f.bars.stats;
+  const units = f.bars.units;
+
+  Plotly.newPlot('bars-' + idx, [
+    {
+      type:'bar', name: f.red_name,
+      x: f.bars.red, y: stats, orientation:'h',
+      marker:{color:'rgba(231,76,60,0.8)'},
+      hovertemplate: stats.map((s,i) =>
+        `<b>${s}</b>: ${f.bars.red[i]}${units[i]}<extra></extra>`),
+    },
+    {
+      type:'bar', name: f.blue_name,
+      x: f.bars.blue, y: stats, orientation:'h',
+      marker:{color:'rgba(52,152,219,0.8)'},
+      hovertemplate: stats.map((s,i) =>
+        `<b>${s}</b>: ${f.bars.blue[i]}${units[i]}<extra></extra>`),
+    },
+  ], barLayout(), plotCfg);
+}
+
+function activate(idx) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelector('#tab-' + idx).classList.add('active');
+  document.querySelector('#panel-' + idx).classList.add('active');
+  plotRadar(FIGHTS[idx], idx);
+  plotBars(FIGHTS[idx],  idx);
+}
+
+const tabsEl   = document.getElementById('tabs');
+const panelsEl = document.getElementById('panels');
+
+FIGHTS.forEach((f, i) => {
+  const btn = document.createElement('button');
+  btn.className = 'tab-btn';
+  btn.id = 'tab-' + i;
+  btn.textContent = f.label;
+  btn.onclick = () => activate(i);
+  tabsEl.appendChild(btn);
+
+  panelsEl.appendChild(buildPanel(f, i));
+});
+
+activate(0);
+</script>
+</body>
+</html>

@@ -1,31 +1,31 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-16T10:18Z",
+  "generated_at": "2026-12-16T10:22Z",
   "finish_names": [
     "Decision",
     "KO/TKO",
     "Submission"
   ],
   "event": {
-    "name": "UFC Fight Night: Adesanya vs. Kopylov",
-    "date": "2026-12-05",
-    "event_url": "http://www.ufcstats.com/event-details/a1bf037613180253",
+    "name": "UFC 335: Oliveira vs. Lopes",
+    "date": "2026-12-12",
+    "event_url": "http://www.ufcstats.com/event-details/fa2fca260beeb9c0",
     "model_type": "ensemble",
     "fights": [
       {
-        "red_name": "Israel Adesanya",
-        "blue_name": "Roman Kopylov",
-        "red_prob": 58.2,
-        "blue_prob": 41.8,
-        "winner": "Israel Adesanya",
-        "finish_str": "Decision (50%) / KO/TKO (43%)",
+        "red_name": "Charles Oliveira",
+        "blue_name": "Diego Lopes",
+        "red_prob": 71.1,
+        "blue_prob": 28.9,
+        "winner": "Charles Oliveira",
+        "finish_str": "Decision (37%) / KO/TKO (32%)",
         "finish": [
-          0.5040076971054077,
-          0.431770920753479,
-          0.06422138214111328
+          0.37331169843673706,
+          0.3159695267677307,
+          0.3107188045978546
         ],
-        "elo_red": 1548.0,
-        "elo_blue": 1474.0,
+        "elo_red": 1615.0,
+        "elo_blue": 1562.0,
         "radar": {
           "axes": [
             "Str acc",
@@ -44,19 +44,19 @@
             "%"
           ],
           "red": [
-            48.4,
-            55.8,
-            9.1,
-            76.4,
-            26.3,
-            0.0
+            55.6,
+            49.0,
+            39.8,
+            54.9,
+            11.1,
+            66.7
           ],
           "blue": [
-            50.7,
-            53.7,
-            50.0,
-            88.9,
-            46.2,
+            47.0,
+            47.2,
+            46.7,
+            74.2,
+            40.0,
             66.7
           ]
         },
@@ -68,16 +68,16 @@
             "Win streak"
           ],
           "red": [
-            4.03,
-            3.22,
-            0.05,
-            0.0
+            3.23,
+            3.05,
+            2.29,
+            2.0
           ],
           "blue": [
-            4.57,
-            5.02,
-            1.1,
-            2.0
+            3.94,
+            4.68,
+            0.9,
+            1.0
           ],
           "units": [
             "/min",
@@ -87,194 +87,28 @@
           ]
         },
         "form": {
-          "red_streak": 0,
-          "blue_streak": 2,
-          "red_finish": 100.0,
-          "blue_finish": 33.3,
-          "red_sos": 1561.0,
-          "blue_sos": 1489.0
-        }
-      },
-      {
-        "red_name": "Ian Machado Garry",
-        "blue_name": "Yaroslav Amosov",
-        "red_prob": 58.1,
-        "blue_prob": 41.9,
-        "winner": "Ian Machado Garry",
-        "finish_str": "Decision (49%) / KO/TKO (26%)",
-        "finish": [
-          0.4851524531841278,
-          0.25961050391197205,
-          0.25523707270622253
-        ],
-        "elo_red": 1583.0,
-        "elo_blue": 1537.0,
-        "radar": {
-          "axes": [
-            "Str acc",
-            "Str def",
-            "TD acc",
-            "TD def",
-            "Finish rate",
-            "Recent W%"
-          ],
-          "units": [
-            "%",
-            "%",
-            "%",
-            "%",
-            "%",
-            "%"
-          ],
-          "red": [
-            53.7,
-            52.8,
-            31.2,
-            71.1,
-            25.0,
-            66.7
-          ],
-          "blue": [
-            53.2,
-            60.6,
-            53.8,
-            0.0,
-            0.0,
-            100.0
-          ]
-        },
-        "bars": {
-          "stats": [
-            "Strikes/min",
-            "Str absorbed/min",
-            "TD avg/15min",
-            "Win streak"
-          ],
-          "red": [
-            4.29,
-            2.59,
-            0.8,
-            0.0
-          ],
-          "blue": [
-            2.65,
-            1.38,
-            11.11,
-            2.0
-          ],
-          "units": [
-            "/min",
-            "/min",
-            "/15min",
-            ""
-          ]
-        },
-        "form": {
-          "red_streak": 0,
-          "blue_streak": 2,
-          "red_finish": 0.0,
-          "blue_finish": 100.0,
-          "red_sos": 1579.0,
-          "blue_sos": 1543.0
-        }
-      },
-      {
-        "red_name": "Luke Riley",
-        "blue_name": "Gabriel Santos",
-        "red_prob": 73.1,
-        "blue_prob": 26.9,
-        "winner": "Luke Riley",
-        "finish_str": "Decision (48%) / KO/TKO (32%)",
-        "finish": [
-          0.4796122908592224,
-          0.3215693533420563,
-          0.1988183557987213
-        ],
-        "elo_red": 1497.0,
-        "elo_blue": 1417.0,
-        "radar": {
-          "axes": [
-            "Str acc",
-            "Str def",
-            "TD acc",
-            "TD def",
-            "Finish rate",
-            "Recent W%"
-          ],
-          "units": [
-            "%",
-            "%",
-            "%",
-            "%",
-            "%",
-            "%"
-          ],
-          "red": [
-            58.8,
-            61.1,
-            0.0,
-            37.5,
-            66.7,
-            100.0
-          ],
-          "blue": [
-            60.6,
-            45.4,
-            54.2,
-            87.5,
-            0.0,
-            66.7
-          ]
-        },
-        "bars": {
-          "stats": [
-            "Strikes/min",
-            "Str absorbed/min",
-            "TD avg/15min",
-            "Win streak"
-          ],
-          "red": [
-            6.67,
-            3.86,
-            0.0,
-            3.0
-          ],
-          "blue": [
-            4.35,
-            4.31,
-            3.8,
-            2.0
-          ],
-          "units": [
-            "/min",
-            "/min",
-            "/15min",
-            ""
-          ]
-        },
-        "form": {
-          "red_streak": 3,
-          "blue_streak": 2,
+          "red_streak": 2,
+          "blue_streak": 1,
           "red_finish": 66.7,
           "blue_finish": 66.7,
-          "red_sos": 1386.0,
-          "blue_sos": 1440.0
+          "red_sos": 1559.0,
+          "blue_sos": 1562.0
         }
       },
       {
-        "red_name": "Levan Chokheli",
-        "blue_name": "Islam Dulatov",
-        "red_prob": 54.2,
-        "blue_prob": 45.8,
-        "winner": "Levan Chokheli",
-        "finish_str": "KO/TKO (47%) / Decision (39%)",
+        "red_name": "Alex Pereira",
+        "blue_name": "Sergei Pavlovich",
+        "red_prob": 26.2,
+        "blue_prob": 73.8,
+        "winner": "Sergei Pavlovich",
+        "finish_str": "KO/TKO (54%) / Decision (39%)",
         "finish": [
-          0.38787218928337097,
-          0.4711931347846985,
-          0.14093466103076935
+          0.3908182680606842,
+          0.5434367060661316,
+          0.06574499607086182
         ],
-        "elo_red": 1445.0,
-        "elo_blue": 1446.0,
+        "elo_red": 1608.0,
+        "elo_blue": 1559.0,
         "radar": {
           "axes": [
             "Str acc",
@@ -293,19 +127,19 @@
             "%"
           ],
           "red": [
-            54.5,
-            100.0,
-            0.0,
-            0.0,
-            100.0,
-            100.0
+            61.4,
+            52.6,
+            50.0,
+            80.0,
+            61.5,
+            33.3
           ],
           "blue": [
-            51.2,
-            48.1,
-            0.0,
-            100.0,
-            100.0,
+            44.7,
+            56.2,
+            25.0,
+            75.0,
+            58.3,
             100.0
           ]
         },
@@ -317,15 +151,98 @@
             "Win streak"
           ],
           "red": [
-            15.65,
-            0.0,
-            0.0,
+            5.01,
+            3.72,
+            0.11,
+            0.0
+          ],
+          "blue": [
+            4.49,
+            3.58,
+            0.47,
+            3.0
+          ],
+          "units": [
+            "/min",
+            "/min",
+            "/15min",
+            ""
+          ]
+        },
+        "form": {
+          "red_streak": 0,
+          "blue_streak": 3,
+          "red_finish": 66.7,
+          "blue_finish": 33.3,
+          "red_sos": 1567.0,
+          "blue_sos": 1523.0
+        }
+      },
+      {
+        "red_name": "Brandon Moreno",
+        "blue_name": "Charles Johnson",
+        "red_prob": 66.5,
+        "blue_prob": 33.5,
+        "winner": "Brandon Moreno",
+        "finish_str": "Decision (57%) / KO/TKO (31%)",
+        "finish": [
+          0.5740342140197754,
+          0.31210803985595703,
+          0.1138576939702034
+        ],
+        "elo_red": 1519.0,
+        "elo_blue": 1467.0,
+        "radar": {
+          "axes": [
+            "Str acc",
+            "Str def",
+            "TD acc",
+            "TD def",
+            "Finish rate",
+            "Recent W%"
+          ],
+          "units": [
+            "%",
+            "%",
+            "%",
+            "%",
+            "%",
+            "%"
+          ],
+          "red": [
+            44.0,
+            59.9,
+            41.2,
+            67.5,
+            15.8,
+            33.3
+          ],
+          "blue": [
+            49.5,
+            55.5,
+            14.6,
+            66.9,
+            18.8,
+            66.7
+          ]
+        },
+        "bars": {
+          "stats": [
+            "Strikes/min",
+            "Str absorbed/min",
+            "TD avg/15min",
+            "Win streak"
+          ],
+          "red": [
+            3.86,
+            3.69,
+            1.39,
             1.0
           ],
           "blue": [
-            5.12,
-            3.41,
-            0.0,
+            4.6,
+            3.93,
+            0.44,
             1.0
           ],
           "units": [
@@ -338,108 +255,25 @@
         "form": {
           "red_streak": 1,
           "blue_streak": 1,
-          "red_finish": 100.0,
-          "blue_finish": 100.0,
-          "red_sos": 1400.0,
-          "blue_sos": 1406.0
-        }
-      },
-      {
-        "red_name": "Magomed Tuchalov",
-        "blue_name": "Ion Cutelaba",
-        "red_prob": 67.1,
-        "blue_prob": 32.9,
-        "winner": "Magomed Tuchalov",
-        "finish_str": "Decision (43%) / KO/TKO (40%)",
-        "finish": [
-          0.4341750144958496,
-          0.396651029586792,
-          0.1691739410161972
-        ],
-        "elo_red": 1435.0,
-        "elo_blue": 1426.0,
-        "radar": {
-          "axes": [
-            "Str acc",
-            "Str def",
-            "TD acc",
-            "TD def",
-            "Finish rate",
-            "Recent W%"
-          ],
-          "units": [
-            "%",
-            "%",
-            "%",
-            "%",
-            "%",
-            "%"
-          ],
-          "red": [
-            43.8,
-            66.9,
-            57.1,
-            100.0,
-            0.0,
-            100.0
-          ],
-          "blue": [
-            43.6,
-            46.1,
-            51.1,
-            76.2,
-            20.0,
-            33.3
-          ]
-        },
-        "bars": {
-          "stats": [
-            "Strikes/min",
-            "Str absorbed/min",
-            "TD avg/15min",
-            "Win streak"
-          ],
-          "red": [
-            2.33,
-            2.6,
-            8.0,
-            1.0
-          ],
-          "blue": [
-            4.13,
-            3.42,
-            4.02,
-            0.0
-          ],
-          "units": [
-            "/min",
-            "/min",
-            "/15min",
-            ""
-          ]
-        },
-        "form": {
-          "red_streak": 1,
-          "blue_streak": 0,
-          "red_finish": 0.0,
+          "red_finish": 33.3,
           "blue_finish": 66.7,
-          "red_sos": 1360.0,
-          "blue_sos": 1447.0
+          "red_sos": 1475.0,
+          "blue_sos": 1456.0
         }
       },
       {
-        "red_name": "Abdul Hussein",
-        "blue_name": "Hecher Sosa",
-        "red_prob": 64.0,
-        "blue_prob": 36.0,
-        "winner": "Abdul Hussein",
-        "finish_str": "Decision (46%) / KO/TKO (32%)",
+        "red_name": "King Green",
+        "blue_name": "Jared Gordon",
+        "red_prob": 71.3,
+        "blue_prob": 28.7,
+        "winner": "King Green",
+        "finish_str": "Decision (52%) / KO/TKO (34%)",
         "finish": [
-          0.4626988470554352,
-          0.31872570514678955,
-          0.2185754030942917
+          0.5247703194618225,
+          0.3359331786632538,
+          0.13929647207260132
         ],
-        "elo_red": 1432.0,
+        "elo_red": 1498.0,
         "elo_blue": 1436.0,
         "radar": {
           "axes": [
@@ -459,103 +293,20 @@
             "%"
           ],
           "red": [
-            65.7,
-            45.7,
-            50.0,
-            66.7,
-            0.0,
-            100.0
-          ],
-          "blue": [
-            47.1,
-            63.1,
-            0.0,
-            63.6,
-            0.0,
-            100.0
-          ]
-        },
-        "bars": {
-          "stats": [
-            "Strikes/min",
-            "Str absorbed/min",
-            "TD avg/15min",
-            "Win streak"
-          ],
-          "red": [
-            4.96,
-            3.35,
-            1.14,
-            1.0
-          ],
-          "blue": [
-            6.93,
-            4.13,
-            0.0,
-            1.0
-          ],
-          "units": [
-            "/min",
-            "/min",
-            "/15min",
-            ""
-          ]
-        },
-        "form": {
-          "red_streak": 1,
-          "blue_streak": 1,
-          "red_finish": 100.0,
-          "blue_finish": 0.0,
-          "red_sos": 1349.0,
-          "blue_sos": 1366.0
-        }
-      },
-      {
-        "red_name": "Mateusz Rebecki",
-        "blue_name": "Elves Brener",
-        "red_prob": 52.7,
-        "blue_prob": 47.3,
-        "winner": "Mateusz Rebecki",
-        "finish_str": "Decision (42%) / KO/TKO (41%)",
-        "finish": [
-          0.4165422320365906,
-          0.41402190923690796,
-          0.16943584382534027
-        ],
-        "elo_red": 1472.0,
-        "elo_blue": 1473.0,
-        "radar": {
-          "axes": [
-            "Str acc",
-            "Str def",
-            "TD acc",
-            "TD def",
-            "Finish rate",
-            "Recent W%"
-          ],
-          "units": [
-            "%",
-            "%",
-            "%",
-            "%",
-            "%",
-            "%"
-          ],
-          "red": [
-            49.4,
-            55.0,
-            50.0,
-            53.3,
-            22.2,
-            33.3
-          ],
-          "blue": [
-            48.5,
-            50.9,
+            53.6,
+            61.4,
+            45.0,
+            69.3,
             16.7,
-            71.4,
-            42.9,
-            33.3
+            66.7
+          ],
+          "blue": [
+            53.4,
+            55.6,
+            34.6,
+            60.5,
+            16.7,
+            0.0
           ]
         },
         "bars": {
@@ -566,98 +317,15 @@
             "Win streak"
           ],
           "red": [
-            5.43,
-            4.29,
-            2.86,
-            1.0
-          ],
-          "blue": [
-            4.82,
-            5.67,
-            0.94,
-            1.0
-          ],
-          "units": [
-            "/min",
-            "/min",
-            "/15min",
-            ""
-          ]
-        },
-        "form": {
-          "red_streak": 1,
-          "blue_streak": 1,
-          "red_finish": 66.7,
-          "blue_finish": 66.7,
-          "red_sos": 1461.0,
-          "blue_sos": 1439.0
-        }
-      },
-      {
-        "red_name": "Bruno Silva",
-        "blue_name": "Jafel Filho",
-        "red_prob": 32.4,
-        "blue_prob": 67.6,
-        "winner": "Jafel Filho",
-        "finish_str": "Decision (44%) / Submission (29%)",
-        "finish": [
-          0.43960344791412354,
-          0.26852649450302124,
-          0.29186999797821045
-        ],
-        "elo_red": 1382.0,
-        "elo_blue": 1437.0,
-        "radar": {
-          "axes": [
-            "Str acc",
-            "Str def",
-            "TD acc",
-            "TD def",
-            "Finish rate",
-            "Recent W%"
-          ],
-          "units": [
-            "%",
-            "%",
-            "%",
-            "%",
-            "%",
-            "%"
-          ],
-          "red": [
-            51.4,
-            51.4,
-            24.2,
-            72.0,
-            27.3,
-            33.3
-          ],
-          "blue": [
-            40.1,
-            52.2,
-            56.2,
-            47.4,
-            0.0,
-            33.3
-          ]
-        },
-        "bars": {
-          "stats": [
-            "Strikes/min",
-            "Str absorbed/min",
-            "TD avg/15min",
-            "Win streak"
-          ],
-          "red": [
-            3.95,
-            4.72,
-            1.94,
+            6.59,
+            3.76,
+            1.24,
             0.0
           ],
           "blue": [
-            1.63,
-            1.52,
-            2.36,
+            5.26,
+            4.07,
+            2.06,
             0.0
           ],
           "units": [
@@ -670,26 +338,109 @@
         "form": {
           "red_streak": 0,
           "blue_streak": 0,
-          "red_finish": 66.7,
-          "blue_finish": 33.3,
-          "red_sos": 1459.0,
-          "blue_sos": 1409.0
+          "red_finish": 100.0,
+          "blue_finish": 66.7,
+          "red_sos": 1439.0,
+          "blue_sos": 1464.0
         }
       },
       {
-        "red_name": "Pavel Andrusca",
-        "blue_name": "Mahammadali Osmanli",
-        "red_prob": 74.6,
-        "blue_prob": 25.4,
-        "winner": "Pavel Andrusca",
-        "finish_str": "Decision (52%) / KO/TKO (28%)",
+        "red_name": "Kyler Phillips",
+        "blue_name": "Ethyn Ewing",
+        "red_prob": 47.1,
+        "blue_prob": 52.9,
+        "winner": "Ethyn Ewing",
+        "finish_str": "Decision (62%) / KO/TKO (24%)",
         "finish": [
-          0.5219166278839111,
-          0.2761742174625397,
-          0.20190919935703278
+          0.6155855059623718,
+          0.24234527349472046,
+          0.1420692354440689
         ],
-        "elo_red": 1476.0,
-        "elo_blue": 1355.0,
+        "elo_red": 1485.0,
+        "elo_blue": 1524.0,
+        "radar": {
+          "axes": [
+            "Str acc",
+            "Str def",
+            "TD acc",
+            "TD def",
+            "Finish rate",
+            "Recent W%"
+          ],
+          "units": [
+            "%",
+            "%",
+            "%",
+            "%",
+            "%",
+            "%"
+          ],
+          "red": [
+            42.9,
+            59.0,
+            47.3,
+            75.0,
+            10.0,
+            0.0
+          ],
+          "blue": [
+            55.3,
+            63.4,
+            60.0,
+            100.0,
+            50.0,
+            100.0
+          ]
+        },
+        "bars": {
+          "stats": [
+            "Strikes/min",
+            "Str absorbed/min",
+            "TD avg/15min",
+            "Win streak"
+          ],
+          "red": [
+            4.68,
+            3.84,
+            2.84,
+            0.0
+          ],
+          "blue": [
+            7.44,
+            4.53,
+            1.68,
+            2.0
+          ],
+          "units": [
+            "/min",
+            "/min",
+            "/15min",
+            ""
+          ]
+        },
+        "form": {
+          "red_streak": 0,
+          "blue_streak": 2,
+          "red_finish": 0.0,
+          "blue_finish": 50.0,
+          "red_sos": 1495.0,
+          "blue_sos": 1500.0
+        }
+      },
+      {
+        "red_name": "Chase Hooper",
+        "blue_name": "Chris Padilla",
+        "red_prob": 50.2,
+        "blue_prob": 49.8,
+        "winner": "Chase Hooper",
+        "finish_str": "Decision (36%) / KO/TKO (32%)",
+        "finish": [
+          0.35674580931663513,
+          0.3220977187156677,
+          0.32115647196769714
+        ],
+        "elo_red": 1441.0,
+        "elo_blue": 1527.0,
         "radar": {
           "axes": [
             "Str acc",
@@ -709,19 +460,19 @@
           ],
           "red": [
             47.6,
-            67.4,
-            21.1,
-            0.0,
-            0.0,
-            100.0
+            40.6,
+            34.4,
+            50.0,
+            14.3,
+            33.3
           ],
           "blue": [
-            46.2,
-            50.0,
-            0.0,
-            50.0,
-            0.0,
-            0.0
+            54.4,
+            51.5,
+            29.4,
+            83.3,
+            40.0,
+            100.0
           ]
         },
         "bars": {
@@ -732,16 +483,16 @@
             "Win streak"
           ],
           "red": [
-            3.33,
-            1.87,
-            4.0,
+            4.32,
+            3.05,
+            2.82,
             1.0
           ],
           "blue": [
-            2.59,
-            2.59,
-            0.0,
-            0.0
+            6.67,
+            4.85,
+            1.1,
+            5.0
           ],
           "units": [
             "/min",
@@ -752,26 +503,26 @@
         },
         "form": {
           "red_streak": 1,
-          "blue_streak": 0,
-          "red_finish": 0.0,
-          "blue_finish": 0.0,
-          "red_sos": 1544.0,
-          "blue_sos": 1400.0
+          "blue_streak": 5,
+          "red_finish": 100.0,
+          "blue_finish": 66.7,
+          "red_sos": 1417.0,
+          "blue_sos": 1446.0
         }
       },
       {
-        "red_name": "Marco Tulio",
-        "blue_name": "JunYong Park",
-        "red_prob": 56.0,
-        "blue_prob": 44.0,
-        "winner": "Marco Tulio",
-        "finish_str": "Decision (48%) / KO/TKO (33%)",
+        "red_name": "Chris Gutierrez",
+        "blue_name": "Cody Haddon",
+        "red_prob": 25.4,
+        "blue_prob": 74.6,
+        "winner": "Cody Haddon",
+        "finish_str": "Decision (67%) / KO/TKO (22%)",
         "finish": [
-          0.4787765145301819,
-          0.3277531564235687,
-          0.19347034394741058
+          0.6721409559249878,
+          0.21570082008838654,
+          0.11215819418430328
         ],
-        "elo_red": 1409.0,
+        "elo_red": 1508.0,
         "elo_blue": 1479.0,
         "radar": {
           "axes": [
@@ -791,20 +542,20 @@
             "%"
           ],
           "red": [
-            54.9,
-            56.3,
-            40.0,
-            0.0,
-            50.0,
-            33.3
+            57.6,
+            63.4,
+            30.8,
+            67.9,
+            21.4,
+            66.7
           ],
           "blue": [
-            51.6,
-            51.4,
-            42.9,
-            54.5,
-            0.0,
-            66.7
+            56.3,
+            60.3,
+            40.0,
+            83.3,
+            50.0,
+            100.0
           ]
         },
         "bars": {
@@ -815,15 +566,181 @@
             "Win streak"
           ],
           "red": [
-            7.07,
-            3.09,
-            0.87,
+            4.4,
+            2.65,
+            0.3,
             0.0
           ],
           "blue": [
-            4.64,
-            3.82,
-            1.69,
+            8.88,
+            2.7,
+            2.7,
+            2.0
+          ],
+          "units": [
+            "/min",
+            "/min",
+            "/15min",
+            ""
+          ]
+        },
+        "form": {
+          "red_streak": 0,
+          "blue_streak": 2,
+          "red_finish": 0.0,
+          "blue_finish": 50.0,
+          "red_sos": 1480.0,
+          "blue_sos": 1402.0
+        }
+      },
+      {
+        "red_name": "Jacqueline Cavalcanti",
+        "blue_name": "Michelle Montague",
+        "red_prob": 54.2,
+        "blue_prob": 45.8,
+        "winner": "Jacqueline Cavalcanti",
+        "finish_str": "Decision (66%) / KO/TKO (19%)",
+        "finish": [
+          0.658115565776825,
+          0.185967355966568,
+          0.15591706335544586
+        ],
+        "elo_red": 1525.0,
+        "elo_blue": 1495.0,
+        "radar": {
+          "axes": [
+            "Str acc",
+            "Str def",
+            "TD acc",
+            "TD def",
+            "Finish rate",
+            "Recent W%"
+          ],
+          "units": [
+            "%",
+            "%",
+            "%",
+            "%",
+            "%",
+            "%"
+          ],
+          "red": [
+            46.8,
+            68.6,
+            0.0,
+            85.7,
+            0.0,
+            66.7
+          ],
+          "blue": [
+            48.5,
+            41.7,
+            53.8,
+            0.0,
+            0.0,
+            100.0
+          ]
+        },
+        "bars": {
+          "stats": [
+            "Strikes/min",
+            "Str absorbed/min",
+            "TD avg/15min",
+            "Win streak"
+          ],
+          "red": [
+            5.3,
+            2.98,
+            0.0,
+            0.0
+          ],
+          "blue": [
+            2.77,
+            2.47,
+            3.5,
+            2.0
+          ],
+          "units": [
+            "/min",
+            "/min",
+            "/15min",
+            ""
+          ]
+        },
+        "form": {
+          "red_streak": 0,
+          "blue_streak": 2,
+          "red_finish": 0.0,
+          "blue_finish": 0.0,
+          "red_sos": 1462.0,
+          "blue_sos": 1438.0
+        }
+      },
+      {
+        "red_name": "Malcolm Wellmaker",
+        "blue_name": "John Yannis",
+        "red_prob": 55.2,
+        "blue_prob": 44.8,
+        "winner": "Malcolm Wellmaker",
+        "finish_str": "KO/TKO (56%) / Decision (36%)",
+        "finish": [
+          0.3625268340110779,
+          0.5600554347038269,
+          0.0774177685379982
+        ],
+        "elo_red": 1377.0,
+        "elo_blue": 1382.0,
+        "radar": {
+          "axes": [
+            "Str acc",
+            "Str def",
+            "TD acc",
+            "TD def",
+            "Finish rate",
+            "Recent W%"
+          ],
+          "units": [
+            "%",
+            "%",
+            "%",
+            "%",
+            "%",
+            "%"
+          ],
+          "red": [
+            48.6,
+            49.7,
+            0.0,
+            44.4,
+            40.0,
+            0.0
+          ],
+          "blue": [
+            49.4,
+            62.7,
+            0.0,
+            80.0,
+            33.3,
+            33.3
+          ]
+        },
+        "bars": {
+          "stats": [
+            "Strikes/min",
+            "Str absorbed/min",
+            "TD avg/15min",
+            "Win streak"
+          ],
+          "red": [
+            3.85,
+            4.15,
+            0.0,
+            0.0
+          ],
+          "blue": [
+            3.56,
+            4.07,
+            0.0,
             0.0
           ],
           "units": [
@@ -837,32 +754,246 @@
           "red_streak": 0,
           "blue_streak": 0,
           "red_finish": 66.7,
-          "blue_finish": 0.0,
-          "red_sos": 1417.0,
-          "blue_sos": 1486.0
+          "blue_finish": 66.7,
+          "red_sos": 1390.0,
+          "blue_sos": 1422.0
+        }
+      },
+      {
+        "red_name": "Angela Hill",
+        "blue_name": "Shanelle Dyer",
+        "red_prob": 15.9,
+        "blue_prob": 84.1,
+        "winner": "Shanelle Dyer",
+        "finish_str": "Decision (70%) / KO/TKO (20%)",
+        "finish": [
+          0.7001335620880127,
+          0.19678270816802979,
+          0.1030837893486023
+        ],
+        "elo_red": 1435.0,
+        "elo_blue": 1460.0,
+        "radar": {
+          "axes": [
+            "Str acc",
+            "Str def",
+            "TD acc",
+            "TD def",
+            "Finish rate",
+            "Recent W%"
+          ],
+          "units": [
+            "%",
+            "%",
+            "%",
+            "%",
+            "%",
+            "%"
+          ],
+          "red": [
+            50.7,
+            60.5,
+            30.1,
+            72.7,
+            6.7,
+            33.3
+          ],
+          "blue": [
+            62.7,
+            59.2,
+            100.0,
+            100.0,
+            100.0,
+            100.0
+          ]
+        },
+        "bars": {
+          "stats": [
+            "Strikes/min",
+            "Str absorbed/min",
+            "TD avg/15min",
+            "Win streak"
+          ],
+          "red": [
+            5.46,
+            5.0,
+            0.76,
+            1.0
+          ],
+          "blue": [
+            10.29,
+            4.17,
+            1.67,
+            2.0
+          ],
+          "units": [
+            "/min",
+            "/min",
+            "/15min",
+            ""
+          ]
+        },
+        "form": {
+          "red_streak": 1,
+          "blue_streak": 2,
+          "red_finish": 0.0,
+          "blue_finish": 100.0,
+          "red_sos": 1450.0,
+          "blue_sos": 1354.0
         }
       }
     ]
   },
   "track_record": {
     "since": "2026-10-24",
-    "events": 6,
-    "fights": 65,
-    "model_acc": 0.6,
-    "fights_with_odds": 63,
-    "model_acc_with_odds": 0.619,
-    "favorite_acc": 0.7143,
+    "events": 7,
+    "fights": 74,
+    "model_acc": 0.5676,
+    "fights_with_odds": 72,
+    "model_acc_with_odds": 0.5833,
+    "favorite_acc": 0.6806,
     "min_confidence": 0.55,
-    "bet_fights": 66,
-    "model_bets": 63,
-    "model_pl": -0.73,
-    "model_staked": 62.0,
-    "model_roi": -0.0118,
-    "favorite_pl": 5.02,
-    "favorite_staked": 63.0,
-    "favorite_roi": 0.0797
+    "bet_fights": 76,
+    "model_bets": 70,
+    "model_pl": -5.06,
+    "model_staked": 69.0,
+    "model_roi": -0.0733,
+    "favorite_pl": 1.68,
+    "favorite_staked": 72.0,
+    "favorite_roi": 0.0233
   },
   "events": [
+    {
+      "date": "2026-12-12",
+      "name": "UFC 335: Oliveira vs. Lopes",
+      "model_ok": 3,
+      "n": 9,
+      "fav_model_ok": 3,
+      "fav_ok": 4,
+      "fav_n": 9,
+      "fights": [
+        {
+          "red_name": "Charles Oliveira",
+          "blue_name": "Diego Lopes",
+          "pick": "Charles Oliveira",
+          "confidence": 0.711,
+          "odds": [
+            -162,
+            136
+          ],
+          "result": "Diego Lopes (KO R1)",
+          "correct": false
+        },
+        {
+          "red_name": "Alex Pereira",
+          "blue_name": "Sergei Pavlovich",
+          "pick": "Sergei Pavlovich",
+          "confidence": 0.738,
+          "odds": [
+            140,
+            -166
+          ],
+          "result": "Alex Pereira (KO R2)",
+          "correct": false
+        },
+        {
+          "red_name": "Brandon Moreno",
+          "blue_name": "Charles Johnson",
+          "pick": "Brandon Moreno",
+          "confidence": 0.665,
+          "odds": [
+            -250,
+            205
+          ],
+          "result": "Brandon Moreno (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "King Green",
+          "blue_name": "Jared Gordon",
+          "pick": "King Green",
+          "confidence": 0.713,
+          "odds": [
+            -220,
+            184
+          ],
+          "result": "Jared Gordon (Dec)",
+          "correct": false
+        },
+        {
+          "red_name": "Kyler Phillips",
+          "blue_name": "Ethyn Ewing",
+          "pick": "Ethyn Ewing",
+          "confidence": 0.529,
+          "odds": [
+            220,
+            -270
+          ],
+          "result": "Ethyn Ewing (Dec)",
+          "correct": true
+        },
+        {
+          "red_name": "Chase Hooper",
+          "blue_name": "Chris Padilla",
+          "pick": "Chase Hooper",
+          "confidence": 0.502,
+          "odds": [
+            138,
+            -164
+          ],
+          "result": "No Contest",
+          "correct": null
+        },
+        {
+          "red_name": "Chris Gutierrez",
+          "blue_name": "Cody Haddon",
+          "pick": "Cody Haddon",
+          "confidence": 0.746,
+          "odds": [
+            295,
+            -375
+          ],
+          "result": "Cody Haddon (Sub R2)",
+          "correct": true
+        },
+        {
+          "red_name": "Jacqueline Cavalcanti",
+          "blue_name": "Michelle Montague",
+          "pick": "Jacqueline Cavalcanti",
+          "confidence": 0.542,
+          "odds": [
+            136,
+            -162
+          ],
+          "result": "Michelle Montague (Sub R2)",
+          "correct": false
+        },
+        {
+          "red_name": "Malcolm Wellmaker",
+          "blue_name": "John Yannis",
+          "pick": "Malcolm Wellmaker",
+          "confidence": 0.552,
+          "odds": [
+            -162,
+            136
+          ],
+          "result": "John Yannis (Dec (Split))",
+          "correct": false
+        },
+        {
+          "red_name": "Angela Hill",
+          "blue_name": "Shanelle Dyer",
+          "pick": "Shanelle Dyer",
+          "confidence": 0.841,
+          "odds": [
+            235,
+            -290
+          ],
+          "result": "Angela Hill (Dec)",
+          "correct": false
+        }
+      ]
+    },
     {
       "date": "2026-12-05",
       "name": "UFC Fight Night: Adesanya vs. Kopylov",

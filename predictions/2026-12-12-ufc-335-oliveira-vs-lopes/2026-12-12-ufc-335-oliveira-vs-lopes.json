@@ -1,0 +1,848 @@
+{
+  "event": "UFC 335: Oliveira vs. Lopes",
+  "date": "2026-12-12",
+  "event_url": "http://www.ufcstats.com/event-details/fa2fca260beeb9c0",
+  "model_type": "ensemble",
+  "fights": [
+    {
+      "label": "Charles Oliveira vs Diego Lopes",
+      "red_name": "Charles Oliveira",
+      "blue_name": "Diego Lopes",
+      "winner": "Charles Oliveira",
+      "red_prob": 71.1,
+      "blue_prob": 28.9,
+      "elo_red": 1615.0,
+      "elo_blue": 1562.0,
+      "finish": [
+        0.37331169843673706,
+        0.3159695267677307,
+        0.3107188045978546
+      ],
+      "finish_str": "Decision (37%) / KO/TKO (32%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          55.6,
+          49.0,
+          39.8,
+          54.9,
+          11.1,
+          66.7
+        ],
+        "blue": [
+          47.0,
+          47.2,
+          46.7,
+          74.2,
+          40.0,
+          66.7
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          3.23,
+          3.05,
+          2.29,
+          2.0
+        ],
+        "blue": [
+          3.94,
+          4.68,
+          0.9,
+          1.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 2,
+        "blue_streak": 1,
+        "red_finish": 66.7,
+        "blue_finish": 66.7,
+        "red_sos": 1559.0,
+        "blue_sos": 1562.0
+      }
+    },
+    {
+      "label": "Alex Pereira vs Sergei Pavlovich",
+      "red_name": "Alex Pereira",
+      "blue_name": "Sergei Pavlovich",
+      "winner": "Sergei Pavlovich",
+      "red_prob": 26.2,
+      "blue_prob": 73.8,
+      "elo_red": 1608.0,
+      "elo_blue": 1559.0,
+      "finish": [
+        0.3908182680606842,
+        0.5434367060661316,
+        0.06574499607086182
+      ],
+      "finish_str": "KO/TKO (54%) / Decision (39%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          61.4,
+          52.6,
+          50.0,
+          80.0,
+          61.5,
+          33.3
+        ],
+        "blue": [
+          44.7,
+          56.2,
+          25.0,
+          75.0,
+          58.3,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          5.01,
+          3.72,
+          0.11,
+          0.0
+        ],
+        "blue": [
+          4.49,
+          3.58,
+          0.47,
+          3.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 3,
+        "red_finish": 66.7,
+        "blue_finish": 33.3,
+        "red_sos": 1567.0,
+        "blue_sos": 1523.0
+      }
+    },
+    {
+      "label": "Brandon Moreno vs Charles Johnson",
+      "red_name": "Brandon Moreno",
+      "blue_name": "Charles Johnson",
+      "winner": "Brandon Moreno",
+      "red_prob": 66.5,
+      "blue_prob": 33.5,
+      "elo_red": 1519.0,
+      "elo_blue": 1467.0,
+      "finish": [
+        0.5740342140197754,
+        0.31210803985595703,
+        0.1138576939702034
+      ],
+      "finish_str": "Decision (57%) / KO/TKO (31%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          44.0,
+          59.9,
+          41.2,
+          67.5,
+          15.8,
+          33.3
+        ],
+        "blue": [
+          49.5,
+          55.5,
+          14.6,
+          66.9,
+          18.8,
+          66.7
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          3.86,
+          3.69,
+          1.39,
+          1.0
+        ],
+        "blue": [
+          4.6,
+          3.93,
+          0.44,
+          1.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 1,
+        "blue_streak": 1,
+        "red_finish": 33.3,
+        "blue_finish": 66.7,
+        "red_sos": 1475.0,
+        "blue_sos": 1456.0
+      }
+    },
+    {
+      "label": "King Green vs Jared Gordon",
+      "red_name": "King Green",
+      "blue_name": "Jared Gordon",
+      "winner": "King Green",
+      "red_prob": 71.3,
+      "blue_prob": 28.7,
+      "elo_red": 1498.0,
+      "elo_blue": 1436.0,
+      "finish": [
+        0.5247703194618225,
+        0.3359331786632538,
+        0.13929647207260132
+      ],
+      "finish_str": "Decision (52%) / KO/TKO (34%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          53.6,
+          61.4,
+          45.0,
+          69.3,
+          16.7,
+          66.7
+        ],
+        "blue": [
+          53.4,
+          55.6,
+          34.6,
+          60.5,
+          16.7,
+          0.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          6.59,
+          3.76,
+          1.24,
+          0.0
+        ],
+        "blue": [
+          5.26,
+          4.07,
+          2.06,
+          0.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 0,
+        "red_finish": 100.0,
+        "blue_finish": 66.7,
+        "red_sos": 1439.0,
+        "blue_sos": 1464.0
+      }
+    },
+    {
+      "label": "Kyler Phillips vs Ethyn Ewing",
+      "red_name": "Kyler Phillips",
+      "blue_name": "Ethyn Ewing",
+      "winner": "Ethyn Ewing",
+      "red_prob": 47.1,
+      "blue_prob": 52.9,
+      "elo_red": 1485.0,
+      "elo_blue": 1524.0,
+      "finish": [
+        0.6155855059623718,
+        0.24234527349472046,
+        0.1420692354440689
+      ],
+      "finish_str": "Decision (62%) / KO/TKO (24%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          42.9,
+          59.0,
+          47.3,
+          75.0,
+          10.0,
+          0.0
+        ],
+        "blue": [
+          55.3,
+          63.4,
+          60.0,
+          100.0,
+          50.0,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          4.68,
+          3.84,
+          2.84,
+          0.0
+        ],
+        "blue": [
+          7.44,
+          4.53,
+          1.68,
+          2.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 2,
+        "red_finish": 0.0,
+        "blue_finish": 50.0,
+        "red_sos": 1495.0,
+        "blue_sos": 1500.0
+      }
+    },
+    {
+      "label": "Chase Hooper vs Chris Padilla",
+      "red_name": "Chase Hooper",
+      "blue_name": "Chris Padilla",
+      "winner": "Chase Hooper",
+      "red_prob": 50.2,
+      "blue_prob": 49.8,
+      "elo_red": 1441.0,
+      "elo_blue": 1527.0,
+      "finish": [
+        0.35674580931663513,
+        0.3220977187156677,
+        0.32115647196769714
+      ],
+      "finish_str": "Decision (36%) / KO/TKO (32%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          47.6,
+          40.6,
+          34.4,
+          50.0,
+          14.3,
+          33.3
+        ],
+        "blue": [
+          54.4,
+          51.5,
+          29.4,
+          83.3,
+          40.0,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          4.32,
+          3.05,
+          2.82,
+          1.0
+        ],
+        "blue": [
+          6.67,
+          4.85,
+          1.1,
+          5.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 1,
+        "blue_streak": 5,
+        "red_finish": 100.0,
+        "blue_finish": 66.7,
+        "red_sos": 1417.0,
+        "blue_sos": 1446.0
+      }
+    },
+    {
+      "label": "Chris Gutierrez vs Cody Haddon",
+      "red_name": "Chris Gutierrez",
+      "blue_name": "Cody Haddon",
+      "winner": "Cody Haddon",
+      "red_prob": 25.4,
+      "blue_prob": 74.6,
+      "elo_red": 1508.0,
+      "elo_blue": 1479.0,
+      "finish": [
+        0.6721409559249878,
+        0.21570082008838654,
+        0.11215819418430328
+      ],
+      "finish_str": "Decision (67%) / KO/TKO (22%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          57.6,
+          63.4,
+          30.8,
+          67.9,
+          21.4,
+          66.7
+        ],
+        "blue": [
+          56.3,
+          60.3,
+          40.0,
+          83.3,
+          50.0,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          4.4,
+          2.65,
+          0.3,
+          0.0
+        ],
+        "blue": [
+          8.88,
+          2.7,
+          2.7,
+          2.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 2,
+        "red_finish": 0.0,
+        "blue_finish": 50.0,
+        "red_sos": 1480.0,
+        "blue_sos": 1402.0
+      }
+    },
+    {
+      "label": "Jacqueline Cavalcanti vs Michelle Montague",
+      "red_name": "Jacqueline Cavalcanti",
+      "blue_name": "Michelle Montague",
+      "winner": "Jacqueline Cavalcanti",
+      "red_prob": 54.2,
+      "blue_prob": 45.8,
+      "elo_red": 1525.0,
+      "elo_blue": 1495.0,
+      "finish": [
+        0.658115565776825,
+        0.185967355966568,
+        0.15591706335544586
+      ],
+      "finish_str": "Decision (66%) / KO/TKO (19%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          46.8,
+          68.6,
+          0.0,
+          85.7,
+          0.0,
+          66.7
+        ],
+        "blue": [
+          48.5,
+          41.7,
+          53.8,
+          0.0,
+          0.0,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          5.3,
+          2.98,
+          0.0,
+          0.0
+        ],
+        "blue": [
+          2.77,
+          2.47,
+          3.5,
+          2.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 2,
+        "red_finish": 0.0,
+        "blue_finish": 0.0,
+        "red_sos": 1462.0,
+        "blue_sos": 1438.0
+      }
+    },
+    {
+      "label": "Malcolm Wellmaker vs John Yannis",
+      "red_name": "Malcolm Wellmaker",
+      "blue_name": "John Yannis",
+      "winner": "Malcolm Wellmaker",
+      "red_prob": 55.2,
+      "blue_prob": 44.8,
+      "elo_red": 1377.0,
+      "elo_blue": 1382.0,
+      "finish": [
+        0.3625268340110779,
+        0.5600554347038269,
+        0.0774177685379982
+      ],
+      "finish_str": "KO/TKO (56%) / Decision (36%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          48.6,
+          49.7,
+          0.0,
+          44.4,
+          40.0,
+          0.0
+        ],
+        "blue": [
+          49.4,
+          62.7,
+          0.0,
+          80.0,
+          33.3,
+          33.3
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          3.85,
+          4.15,
+          0.0,
+          0.0
+        ],
+        "blue": [
+          3.56,
+          4.07,
+          0.0,
+          0.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 0,
+        "blue_streak": 0,
+        "red_finish": 66.7,
+        "blue_finish": 66.7,
+        "red_sos": 1390.0,
+        "blue_sos": 1422.0
+      }
+    },
+    {
+      "label": "Angela Hill vs Shanelle Dyer",
+      "red_name": "Angela Hill",
+      "blue_name": "Shanelle Dyer",
+      "winner": "Shanelle Dyer",
+      "red_prob": 15.9,
+      "blue_prob": 84.1,
+      "elo_red": 1435.0,
+      "elo_blue": 1460.0,
+      "finish": [
+        0.7001335620880127,
+        0.19678270816802979,
+        0.1030837893486023
+      ],
+      "finish_str": "Decision (70%) / KO/TKO (20%)",
+      "radar": {
+        "axes": [
+          "Str acc",
+          "Str def",
+          "TD acc",
+          "TD def",
+          "Finish rate",
+          "Recent W%"
+        ],
+        "units": [
+          "%",
+          "%",
+          "%",
+          "%",
+          "%",
+          "%"
+        ],
+        "red": [
+          50.7,
+          60.5,
+          30.1,
+          72.7,
+          6.7,
+          33.3
+        ],
+        "blue": [
+          62.7,
+          59.2,
+          100.0,
+          100.0,
+          100.0,
+          100.0
+        ]
+      },
+      "bars": {
+        "stats": [
+          "Strikes/min",
+          "Str absorbed/min",
+          "TD avg/15min",
+          "Win streak"
+        ],
+        "red": [
+          5.46,
+          5.0,
+          0.76,
+          1.0
+        ],
+        "blue": [
+          10.29,
+          4.17,
+          1.67,
+          2.0
+        ],
+        "units": [
+          "/min",
+          "/min",
+          "/15min",
+          ""
+        ]
+      },
+      "form": {
+        "red_streak": 1,
+        "blue_streak": 2,
+        "red_finish": 0.0,
+        "blue_finish": 100.0,
+        "red_sos": 1450.0,
+        "blue_sos": 1354.0
+      }
+    }
+  ]
+}
