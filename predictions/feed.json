@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T09:12Z",
+  "generated_at": "2026-12-16T10:22Z",
   "finish_names": [
     "Decision",
     "KO/TKO",
@@ -853,10 +853,14 @@
     "model_acc_with_odds": 0.5833,
     "favorite_acc": 0.6806,
     "min_confidence": 0.55,
-    "model_pl": -2.6,
+    "bet_fights": 76,
+    "model_bets": 70,
+    "model_pl": -5.06,
     "model_staked": 69.0,
-    "model_roi": -0.0377,
-    "favorite_roi": 0.03
+    "model_roi": -0.0733,
+    "favorite_pl": 1.68,
+    "favorite_staked": 72.0,
+    "favorite_roi": 0.0233
   },
   "events": [
     {

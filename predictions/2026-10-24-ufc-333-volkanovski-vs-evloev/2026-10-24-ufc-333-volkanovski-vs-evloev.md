@@ -39,28 +39,32 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 4/12 (33.3%)
 - Bookmaker favorite on the same 11 fights: 10/11 (90.9%) -- model 4/11 (36.4%)
 - Model picked against the favorite in 6 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 11 fights with odds): +EUR 5.34 on EUR 11 staked (+48.5% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 13 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Alexander Volkanovski vs Movsar Evloev | Movsar Evloev | 1.96 | Loss | -EUR 1.00 | Alexander Volkanovski (1.89) | +EUR 0.89 |
 | Petr Yan vs Merab Dvalishvili | Petr Yan | 1.69 | Win | +EUR 0.69 | Petr Yan (1.69) | +EUR 0.69 |
 | Lone'er Kavanagh vs Ramazan Temirov | Ramazan Temirov | 1.94 | Loss | -EUR 1.00 | Lone'er Kavanagh (1.91) | +EUR 0.91 |
 | Alexander Volkov vs Rizvan Kuniev | Alexander Volkov | 1.69 | Win | +EUR 0.69 | Alexander Volkov (1.69) | +EUR 0.69 |
+| Aaron Pico vs Losene Keita | No bet (54.7%) | -- | -- | -- | Aaron Pico (1.68) | +EUR 0.68 |
 | Azamat Murzakanov vs Dominick Reyes | Azamat Murzakanov | 1.44 | Loss | -EUR 1.00 | Azamat Murzakanov (1.44) | -EUR 1.00 |
 | Nikita Krylov vs Abdul Rakhman Yakhyaev | Abdul Rakhman Yakhyaev | 1.17 | Win | +EUR 0.17 | Abdul Rakhman Yakhyaev (1.17) | +EUR 0.17 |
 | Abus Magomedov vs Cam Rowston | Cam Rowston | 2.02 | Loss | -EUR 1.00 | Abus Magomedov (1.83) | +EUR 0.83 |
-| Grant Dawson vs Nurullo Aliev | Nurullo Aliev | 1.93 | Loss | -EUR 1.00 | -- | -- |
+| Grant Dawson vs Nurullo Aliev | Nurullo Aliev | 1.93 | Loss | -EUR 1.00 | -- (pick'em) | -- |
 | Abubakar Vagaev vs Jacob Malkoun | Jacob Malkoun | 2.34 | Loss | -EUR 1.00 | Abubakar Vagaev (1.63) | +EUR 0.63 |
-| Bolaji Oki vs Daniel Santos | Bolaji Oki | 1.93 | Loss | -EUR 1.00 | -- | -- |
+| Bolaji Oki vs Daniel Santos | Bolaji Oki | 1.93 | Loss | -EUR 1.00 | -- (pick'em) | -- |
 | Kody Steele vs Noah Gugnon | Noah Gugnon | 2.38 | Loss | -EUR 1.00 | Kody Steele (1.61) | +EUR 0.61 |
 | Iasmin Lucindo vs Nicolle Caliari | Iasmin Lucindo | 1.24 | Win | +EUR 0.24 | Iasmin Lucindo (1.24) | +EUR 0.24 |
 
-**Net P/L: -EUR 6.21 on EUR 12 staked (-51.7% ROI)**
+**Model: -EUR 6.21 on EUR 12 staked (-51.7% ROI) -- 12 bet(s) in 13 fights**
 
-**Favorite on the same fights: +EUR 4.66 on EUR 10 staked (+46.6% ROI)**
+**Favorite on all 13 fights: +EUR 5.34 on EUR 11 staked (+48.5% ROI)**
+
+**Model vs favorite: -EUR 11.55**
 
 ## Raw Model Output
 

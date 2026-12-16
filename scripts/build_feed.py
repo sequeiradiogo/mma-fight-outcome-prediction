@@ -74,9 +74,15 @@ def track_record(min_confidence: float = score_event.MIN_CONFIDENCE,
         "model_acc_with_odds": ratio(t["fav_model_ok"], t["fav_n"]),
         "favorite_acc":   ratio(t["fav_ok"], t["fav_n"]),
         "min_confidence": min_confidence,
+        # EUR 1 flat over every fight with odds: the model bets its >= min_confidence picks and
+        # passes on the rest, the favorite is backed in every fight (score_event._bet_comparison)
+        "bet_fights":     t["pl_n"],
+        "model_bets":     t["bets"],
         "model_pl":       round(t["pl"], 2),
         "model_staked":   t["staked"],
         "model_roi":      ratio(t["pl"], t["staked"]),
+        "favorite_pl":    round(t["fav_pl"], 2),
+        "favorite_staked": t["fav_staked"],
         "favorite_roi":   ratio(t["fav_pl"], t["fav_staked"]),
     }
 

@@ -34,11 +34,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 5/7 (71.4%)
 - Bookmaker favorite on the same 7 fights: 6/7 (85.7%) -- model 5/7 (71.4%)
 - Model picked against the favorite in 1 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 7 fights with odds): +EUR 0.98 on EUR 7 staked (+14.0% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 7 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Uros Medic vs Daniel Rodriguez | Uros Medic | 1.25 | Win | +EUR 0.25 | Uros Medic (1.25) | +EUR 0.25 |
 | Jan Blachowicz vs Navajo Stirling | Navajo Stirling | 1.28 | Win | +EUR 0.28 | Navajo Stirling (1.28) | +EUR 0.28 |
@@ -48,9 +49,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Dennis Buzukja vs Bogdan Grad | Bogdan Grad | 1.44 | Win | +EUR 0.44 | Bogdan Grad (1.44) | +EUR 0.44 |
 | Mateusz Rebecki vs Kyle Prepolec | Mateusz Rebecki | 1.12 | Win | +EUR 0.12 | Mateusz Rebecki (1.12) | +EUR 0.12 |
 
-**Net P/L: -EUR 0.65 on EUR 7 staked (-9.3% ROI)**
+**Model: -EUR 0.65 on EUR 7 staked (-9.3% ROI) -- 7 bet(s) in 7 fights**
 
-**Favorite on the same fights: +EUR 0.98 on EUR 7 staked (+14.0% ROI)**
+**Favorite on all 7 fights: +EUR 0.98 on EUR 7 staked (+14.0% ROI)**
+
+**Model vs favorite: -EUR 1.63**
 
 ## Raw Model Output
 

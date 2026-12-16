@@ -42,6 +42,7 @@ class TestBuildFeed:
         assert (tr["events"], tr["fights"], tr["model_acc"], tr["favorite_acc"]) == (1, 1, 1.0, 1.0)
         # EUR 1 on a -198 winner (decimal 1.50 as score_markdown rounds it) returns +0.50
         assert (tr["model_staked"], tr["model_pl"], tr["model_roi"]) == (1.0, 0.5, 0.5)
+        assert (tr["bet_fights"], tr["model_bets"], tr["favorite_pl"], tr["favorite_staked"]) == (1, 1, 0.5, 1.0)
         ev = feed["events"]
         assert [e["date"] for e in ev] == ["2026-10-03"]
         assert (ev[0]["model_ok"], ev[0]["n"], ev[0]["fav_ok"], ev[0]["fav_n"]) == (1, 1, 1, 1)

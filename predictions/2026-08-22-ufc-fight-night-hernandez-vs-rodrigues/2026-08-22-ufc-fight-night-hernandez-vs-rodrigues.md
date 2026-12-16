@@ -36,11 +36,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 6/10 (60.0%)
 - Bookmaker favorite on the same 10 fights: 7/10 (70.0%) -- model 6/10 (60.0%)
 - Model picked against the favorite in 1 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 10 fights with odds): +EUR 0.42 on EUR 10 staked (+4.2% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Anthony Hernandez vs Gregory Rodrigues | Anthony Hernandez | 1.47 | Loss | -EUR 1.00 | Anthony Hernandez (1.47) | -EUR 1.00 |
 | Serghei Spivac vs Vitor Petrino | Vitor Petrino | 1.69 | Win | +EUR 0.69 | Vitor Petrino (1.69) | +EUR 0.69 |
@@ -53,9 +54,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Wes Schultz vs Jackson McVey | Jackson McVey | 1.58 | Win | +EUR 0.58 | Jackson McVey (1.58) | +EUR 0.58 |
 | Shanelle Dyer vs Elise Reed | Shanelle Dyer | 1.12 | Win | +EUR 0.12 | Shanelle Dyer (1.12) | +EUR 0.12 |
 
-**Net P/L: -EUR 1.37 on EUR 10 staked (-13.7% ROI)**
+**Model: -EUR 1.37 on EUR 10 staked (-13.7% ROI) -- 10 bet(s) in 10 fights**
 
-**Favorite on the same fights: +EUR 0.42 on EUR 10 staked (+4.2% ROI)**
+**Favorite on all 10 fights: +EUR 0.42 on EUR 10 staked (+4.2% ROI)**
+
+**Model vs favorite: -EUR 1.79**
 
 ## Raw Model Output
 

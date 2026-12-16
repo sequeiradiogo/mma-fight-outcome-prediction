@@ -36,11 +36,12 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 4/10 (40.0%)
 - Bookmaker favorite on the same 10 fights: 6/10 (60.0%) -- model 4/10 (40.0%)
 - Model picked against the favorite in 4 fight(s), right in 1
-- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 1.07 on EUR 10 staked (-10.7% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Islam Makhachev vs Ian Machado Garry | Islam Makhachev | 1.30 | Win | +EUR 0.30 | Islam Makhachev (1.30) | +EUR 0.30 |
 | Mackenzie Dern vs Gillian Robertson | Gillian Robertson | 2.80 | Loss | -EUR 1.00 | Mackenzie Dern (1.47) | +EUR 0.47 |
@@ -53,9 +54,11 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 | Neil Magny vs Ramiz Brahimaj | Neil Magny | 2.30 | Win | +EUR 1.30 | Ramiz Brahimaj (1.65) | -EUR 1.00 |
 | Jeremiah Wells vs Myktybek Orolbai | Myktybek Orolbai | 1.08 | Loss | -EUR 1.00 | Myktybek Orolbai (1.08) | -EUR 1.00 |
 
-**Net P/L: -EUR 3.97 on EUR 10 staked (-39.7% ROI)**
+**Model: -EUR 3.97 on EUR 10 staked (-39.7% ROI) -- 10 bet(s) in 10 fights**
 
-**Favorite on the same fights: -EUR 1.07 on EUR 10 staked (-10.7% ROI)**
+**Favorite on all 10 fights: -EUR 1.07 on EUR 10 staked (-10.7% ROI)**
+
+**Model vs favorite: -EUR 2.90**
 
 ## Raw Model Output
 

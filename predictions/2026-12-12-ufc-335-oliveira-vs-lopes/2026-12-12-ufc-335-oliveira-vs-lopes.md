@@ -36,23 +36,29 @@ Fighters making their UFC debut were excluded (no historical stats in DB).
 - High-confidence (>=55%) picks: 2/7 (28.6%)
 - Bookmaker favorite on the same 9 fights: 4/9 (44.4%) -- model 3/9 (33.3%)
 - Model picked against the favorite in 1 fight(s), right in 0
-- Always backing the favorite (EUR 1 on all 10 fights with odds): -EUR 3.34 on EUR 9 staked (-37.1% ROI)
 
-### P/L (EUR 1 flat on picks >=55% confidence)
+### P/L (EUR 1 flat, all 10 fights with odds)
 
-| Fight | Model Pick | Odds (dec) | Result | P/L | Favorite (dec) | Favorite P/L |
+The model bets its picks >=55% confidence and passes on the rest (not betting is one of its decisions, P/L 0); the favorite is backed in every fight.
+
+| Fight | Model Bet | Odds (dec) | Result | Model P/L | Favorite (dec) | Favorite P/L |
 |---|---|---|---|---|---|---|
 | Charles Oliveira vs Diego Lopes | Charles Oliveira | 1.62 | Loss | -EUR 1.00 | Charles Oliveira (1.62) | -EUR 1.00 |
 | Alex Pereira vs Sergei Pavlovich | Sergei Pavlovich | 1.60 | Loss | -EUR 1.00 | Sergei Pavlovich (1.60) | -EUR 1.00 |
 | Brandon Moreno vs Charles Johnson | Brandon Moreno | 1.40 | Win | +EUR 0.40 | Brandon Moreno (1.40) | +EUR 0.40 |
 | King Green vs Jared Gordon | King Green | 1.46 | Loss | -EUR 1.00 | King Green (1.46) | -EUR 1.00 |
+| Kyler Phillips vs Ethyn Ewing | No bet (52.9%) | -- | -- | -- | Ethyn Ewing (1.37) | +EUR 0.37 |
+| Chase Hooper vs Chris Padilla | No bet (50.2%) | -- | -- | -- | Chris Padilla (1.61) | +EUR 0.00 |
 | Chris Gutierrez vs Cody Haddon | Cody Haddon | 1.27 | Win | +EUR 0.27 | Cody Haddon (1.27) | +EUR 0.27 |
+| Jacqueline Cavalcanti vs Michelle Montague | No bet (54.2%) | -- | -- | -- | Michelle Montague (1.62) | +EUR 0.62 |
 | Malcolm Wellmaker vs John Yannis | Malcolm Wellmaker | 1.62 | Loss | -EUR 1.00 | Malcolm Wellmaker (1.62) | -EUR 1.00 |
 | Angela Hill vs Shanelle Dyer | Shanelle Dyer | 1.34 | Loss | -EUR 1.00 | Shanelle Dyer (1.34) | -EUR 1.00 |
 
-**Net P/L: -EUR 4.33 on EUR 7 staked (-61.9% ROI)**
+**Model: -EUR 4.33 on EUR 7 staked (-61.9% ROI) -- 7 bet(s) in 10 fights**
 
-**Favorite on the same fights: -EUR 4.33 on EUR 7 staked (-61.9% ROI)**
+**Favorite on all 10 fights: -EUR 3.34 on EUR 9 staked (-37.1% ROI)**
+
+**Model vs favorite: -EUR 0.99**
 
 ## Raw Model Output
 
