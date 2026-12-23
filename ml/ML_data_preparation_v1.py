@@ -37,7 +37,6 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from config import (
     CSV_V1_WITH_ELO,
-    DB_PATH,
     DB_V1_PATH,
     DIV_REACH_STD,
     DIV_REACH_STD_FALLBACK,
@@ -86,96 +85,6 @@ def compute_sample_weights(dates: pd.Series) -> np.ndarray | None:
     max_year = float(years.max())
     delta = max_year - years
     return np.exp(-SAMPLE_WEIGHT_ALPHA * (delta ** SAMPLE_WEIGHT_BETA)).values
-
-
-# ── v2 defensive metrics enrichment ──────────────────────────────────────────
-
-def _asof_defensive(corner_df: pd.DataFrame, v2_fs: pd.DataFrame) -> pd.DataFrame:
-    """
-    For each (fight_id, date, v2_fighter_id) in corner_df return the most
-    recent v2 sapm/str_def/td_def row with date <= fight date.
-    """
-    results = []
-    v2_by_fighter = {fid: grp for fid, grp in v2_fs.groupby("v2_fighter_id")}
-
-    for v2id, grp_corner in corner_df.groupby("v2_fighter_id"):
-        grp_v2 = v2_by_fighter.get(v2id)
-        if grp_v2 is None:
-            continue
-        grp_corner_s = grp_corner[["fight_id", "date"]].sort_values("date")
-        grp_v2_s = grp_v2[["date", "sapm", "str_def", "td_def"]].sort_values("date")
-        m = pd.merge_asof(grp_corner_s, grp_v2_s, on="date", direction="backward")
-        results.append(m)
-
-    if not results:
-        return pd.DataFrame(columns=["fight_id", "sapm", "str_def", "td_def"])
-    return pd.concat(results, ignore_index=True)[["fight_id", "sapm", "str_def", "td_def"]]
-
-
-def enrich_from_v2(wide: pd.DataFrame, v1_conn: sqlite3.Connection) -> pd.DataFrame:
-    """
-    Add pre-fight sapm, str_def, td_def from v2 (UFCStats) DB to wide DF,
-    matched by fighter name.  Unmatched fighters get 0 for all three metrics.
-    """
-    if not DB_PATH.exists():
-        log.warning("v2 DB not found -- skipping sapm/str_def/td_def enrichment.")
-        for corner in ("red", "blue"):
-            for col in ("sapm", "str_def", "td_def"):
-                wide[f"{col}_{corner}"] = 0.0
-        return wide
-
-    v1_fighters = pd.read_sql("SELECT fighter_id, name FROM fighters", v1_conn)
-    v1_id_to_name = dict(zip(v1_fighters["fighter_id"], v1_fighters["name"]))
-
-    v2_conn = sqlite3.connect(str(DB_PATH))
-    v2_fighters = pd.read_sql("SELECT fighter_id, name FROM fighters", v2_conn)
-    name_to_v2id = dict(zip(v2_fighters["name"], v2_fighters["fighter_id"]))
-
-    v1_to_v2 = {
-        v1id: name_to_v2id[name]
-        for v1id, name in v1_id_to_name.items()
-        if name in name_to_v2id
-    }
-    log.info(
-        "Name-matched %d/%d v1 fighters to v2 DB for sapm/str_def/td_def.",
-        len(v1_to_v2), len(v1_id_to_name),
-    )
-
-    v2_fs = pd.read_sql(
-        """
-        SELECT fs.fighter_id AS v2_fighter_id,
-               f.date,
-               CAST(fs.sapm    AS REAL) AS sapm,
-               CAST(fs.str_def AS REAL) AS str_def,
-               CAST(fs.td_def  AS REAL) AS td_def
-        FROM fight_stats fs
-        JOIN fights f ON fs.fight_id = f.fight_id
-        ORDER BY f.date ASC, f.fight_id ASC
-        """,
-        v2_conn,
-    )
-    v2_conn.close()
-
-    v2_fs["date"] = pd.to_datetime(v2_fs["date"])
-    for col in ("sapm", "str_def", "td_def"):
-        v2_fs[col] = v2_fs[col].fillna(0.0)
-
-    wide["date"] = pd.to_datetime(wide["date"])
-
-    for corner, fid_col in [("red", "r_fighter_id"), ("blue", "b_fighter_id")]:
-        corner_df = wide[["fight_id", "date", fid_col]].copy()
-        corner_df["v2_fighter_id"] = corner_df[fid_col].map(v1_to_v2)
-        matched = corner_df.dropna(subset=["v2_fighter_id"])
-
-        lookup = _asof_defensive(matched, v2_fs)
-        if not lookup.empty:
-            lookup = lookup.set_index("fight_id")
-        for col in ("sapm", "str_def", "td_def"):
-            wide[f"{col}_{corner}"] = (
-                wide["fight_id"].map(lookup[col] if not lookup.empty else pd.Series(dtype=float)).fillna(0.0)
-            )
-
-    return wide
 
 
 # ── Dataset builder ───────────────────────────────────────────────────────────

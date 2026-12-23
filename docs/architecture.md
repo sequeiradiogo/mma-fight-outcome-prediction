@@ -37,7 +37,7 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 
 **Raw ESPN response cache in R2**: `raw_data/espn_cache/` (~105k JSON files, ~380 MB) is versioned as one deterministic archive, `raw_data/espn_cache.tar.gz` (~30 MB): `tar --sort=name --mtime='2000-01-01 00:00Z' --owner=0 --group=0 --numeric-owner -cf - -C raw_data espn_cache | gzip -n -9 > raw_data/espn_cache.tar.gz`, then `dvc add` + `dvc push`; restore with `dvc pull raw_data/espn_cache.tar.gz && tar -xzf raw_data/espn_cache.tar.gz -C raw_data`. Loose files would be ~105k R2 writes per push. CI never pulls it (the monthly scrape is incremental and only fetches fighters not yet stored, so it doesn't need it). `CachedFetcher` keeps competition / status / event responses forever (completed bouts don't change) but re-fetches an athlete's eventlog once its file is older than 30 days (`eventlog_max_age_days`; the archive's fixed 2000-01-01 mtime makes every restored eventlog stale, so they are re-fetched once). The cache key drops only `lang`/`region` (on every ESPN `$ref`), not the whole query string -- until 2026-11 it dropped all of it (eventlog page 2 got page 1's response) and cached eventlogs forever (`--full` with the cache present missed every later bout). Update the archive by hand after a local ESPN scrape.
 
-**Transition (until two monthly refreshes have run on DVC)**: `monthly-refresh.yml` and `weekly-predictions.yml` still mirror their outputs to the old public releases (`data-artifacts-latest`, overwritten with `--clobber`, and the dated `data-YYYY-MM-DD` snapshots, the first `data-2026-11-11`); after that those steps are removed and the public releases deleted (they are public, which is what the move to R2 is for). Local `db/*_backup_<timestamp>.db` copies (made by `rolling.py` / `sync_v1_from_v2.py` via `db/backup.py`) are rotated to the newest `DB_BACKUPS_KEEP` (5) per DB; hand-named copies like `*_backup_local_*.db` are never deleted. Model artifacts were committed to git once; history was rewritten with `git filter-repo` to purge them (2026-08-31) -- if `git pull` conflicts on `main`, re-clone instead.
+**Transition (until two monthly refreshes have run on DVC)**: `monthly-refresh.yml` and `weekly-predictions.yml` still mirror their outputs to the old public releases (`data-artifacts-latest`, overwritten with `--clobber`, and the dated `data-YYYY-MM-DD` snapshots, the first `data-2026-11-11`); after that those steps are removed and the public releases deleted (they are public, which is what the move to R2 is for). Local `db/*_backup_<timestamp>.db` copies (made by `rolling.py` via `db/backup.py`) are rotated to the newest `DB_BACKUPS_KEEP` (5) per DB; hand-named copies like `*_backup_local_*.db` are never deleted. Model artifacts were committed to git once; history was rewritten with `git filter-repo` to purge them (2026-08-31) -- if `git pull` conflicts on `main`, re-clone instead.
 
 ## Databases
 
@@ -58,7 +58,7 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 | `total_fight_time` | UFCStats DB: seconds fought before the fight. `ufc_v2.db`: `wins + losses`, only used to detect debuts |
 | "V2" in `validate_prod_retrain.py` / `prod_v2_shadow.csv` | a candidate design of the prod tier (issue #76), unrelated to either DB |
 
-**Important**: the mdabbert DB (`ufc_v2.db`) isn't updated per event -- `monthly-refresh.yml` runs the full chain once a month. To update it sooner, trigger that workflow by hand, or run the same steps locally: `scripts/refresh_data.py --auto`, `backfill_rounds.py`, `backfill_reversals.py`, `db/rolling.py`, then `dvc repro`. An eval-only retrain doesn't change live predictions: they load `models_v1_prod/` (`--prod`). `scripts/sync_v1_from_v2.py` is an older way to rebuild `ufc_v2.db`; the pipeline doesn't use it (see decisions.md).
+**Important**: the mdabbert DB (`ufc_v2.db`) isn't updated per event -- `monthly-refresh.yml` runs the full chain once a month. To update it sooner, trigger that workflow by hand, or run the same steps locally: `scripts/refresh_data.py --auto`, `backfill_rounds.py`, `backfill_reversals.py`, `db/rolling.py`, then `dvc repro`. An eval-only retrain doesn't change live predictions: they load `models_v1_prod/` (`--prod`).
 
 ### UFCStats DB schema (`db/ufc_ufcstats.db`)
 
@@ -276,10 +276,6 @@ python scripts/backfill_reversals.py --limit 100    # test first 100 fights
 # Backfill per-round stats for historical fights (run once, ~6 hours for ~8700 fights)
 python scripts/backfill_rounds.py
 python scripts/backfill_rounds.py --limit 50        # test first 50 fights
-
-# Older way to rebuild ufc_v2.db straight from the UFCStats DB; not used by the pipeline, gave worse models (see decisions.md)
-python scripts/sync_v1_from_v2.py
-python scripts/sync_v1_from_v2.py --dry-run   # preview without writing
 
 # Refresh the live UFC.com rankings snapshot into raw_data/rankings_history.csv (used by weekly-predictions.yml, before predict_event.py)
 python scrapers/ufc_rankings_web.py
