@@ -38,7 +38,6 @@ MODEL_V1_ENSEMBLE_PATH = MODELS_V1_DIR / "ensemble.joblib"
 MODEL_V1_MLP_PATH      = MODELS_V1_DIR / "mlp.joblib"
 MODEL_V1_MLP_FEATURES  = MODELS_V1_DIR / "mlp_features.joblib"
 MODEL_V1_MLP_SCALER    = MODELS_V1_DIR / "mlp_scaler.joblib"
-MODEL_V1_STACKING_PATH = MODELS_V1_DIR / "stacking.joblib"
 MODEL_V1_FINISH_PATH      = MODELS_V1_DIR / "finish_type.joblib"
 MODEL_V1_FINISH_FEATURES  = MODELS_V1_DIR / "finish_type_features.joblib"
 
@@ -138,17 +137,6 @@ MLP_PARAMS: dict = {
 }
 
 # ── Feature Engineering ───────────────────────────────────────────────────────
-# Columns excluded from the automatic difference-feature loop
-# Columns excluded from the automatic difference-feature loop.
-# total_fight_time is a proxy for career length (wins+losses) used only
-# for debutant detection — its diff is a linear combo of wins_diff + losses_diff.
-# Raw per-fight counts (_landed/_atmpted are cumulative totals for ONE fight only,
-# far noisier than the derived rolling accuracy/rate stats kept below).
-EXCLUDE_STAT_KEYWORDS = [
-    "stance", "dob", "opponent_id", "weight", "total_fight_time",
-    "_landed", "_atmpted", "sub_att", "ctrl", "kd",
-]
-
 # Features built but dropped at training and inference time (docs/decisions.md,
 # "Feature selection and shrinkage").
 EXCLUDED_FEATURES: list[str] = [
@@ -252,9 +240,6 @@ RECENT_FORM_WINDOW = 3
 
 # Opponents to average for strength-of-schedule (SOS) computation
 SOS_WINDOW = 5
-
-# KO vulnerability: fights to look back for recent KO/TKO stoppages
-KO_VULN_WINDOW = 3
 
 # EWMA span for time-decay striking/TD accuracy features
 EWMA_SPAN = 5

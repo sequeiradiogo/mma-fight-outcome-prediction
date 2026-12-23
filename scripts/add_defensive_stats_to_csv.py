@@ -121,12 +121,6 @@ NAME_ALIASES: dict[str, str] = {
     "roberto sanchez":              "Robert Sanchez",
 }
 
-DEFENSIVE_COLS = (
-    "sapm", "str_def", "td_def",
-    "head_acc", "body_acc", "leg_acc",
-    "head_def", "body_def", "dist_def", "ground_def",
-)
-
 
 def build_lookup(conn: sqlite3.Connection) -> dict[str, pd.DataFrame]:
     """Return {name_lower: DataFrame with all defensive/zone cols} from UFCStats."""

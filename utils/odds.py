@@ -14,11 +14,7 @@ fractional_to_prob(frac_str)   -> implied probability
 remove_vig(p_red, p_blue)      -> (fair_p_red, fair_p_blue)  -- vig stripped
 value_bet(model_prob, fair_prob, label) -> print edge if significant
 format_american(odds)          -> human-readable string
-add_odds_columns(db_path)      -> add odds_red / odds_blue to fights table (one-time migration)
 """
-
-import sqlite3
-from pathlib import Path
 
 
 # -- Conversion helpers --------------------------------------------------------
@@ -202,50 +198,13 @@ def print_value_bet_summary(
         print(f"  No value bets detected (edge < {min_edge:.0%} for both fighters)")
 
 
-# -- DB migration --------------------------------------------------------------
-
-def add_odds_columns(db_path: Path) -> None:
-    """
-    One-time migration: add odds_red and odds_blue columns to the fights table.
-
-    Columns store American moneyline odds (float).  NULL = not yet populated.
-    This is a safe no-op if the columns already exist.
-    """
-    conn = sqlite3.connect(str(db_path))
-    cur  = conn.cursor()
-
-    cur.execute("PRAGMA table_info(fights)")
-    existing = {row[1] for row in cur.fetchall()}
-
-    for col in ("odds_red", "odds_blue"):
-        if col not in existing:
-            cur.execute(f"ALTER TABLE fights ADD COLUMN {col} REAL")
-            print(f"  Added column '{col}' to fights table.")
-        else:
-            print(f"  Column '{col}' already exists -- skipped.")
-
-    conn.commit()
-    conn.close()
-    print("Odds columns ready.")
-
-
 # -- CLI -----------------------------------------------------------------------
 
 if __name__ == "__main__":
     import argparse
-    import sys
-
-    ROOT_DIR = Path(__file__).resolve().parent.parent
-    sys.path.insert(0, str(ROOT_DIR))
-    from config import DB_PATH
 
     parser = argparse.ArgumentParser(
-        description="Odds utilities -- add DB columns or test conversions.",
-    )
-    parser.add_argument(
-        "--migrate",
-        action="store_true",
-        help="Add odds_red / odds_blue columns to the fights table.",
+        description="Odds utilities -- test conversions.",
     )
     parser.add_argument(
         "--test",
@@ -253,10 +212,6 @@ if __name__ == "__main__":
         help="Run conversion examples.",
     )
     args = parser.parse_args()
-
-    if args.migrate:
-        print(f"Migrating database: {DB_PATH}")
-        add_odds_columns(DB_PATH)
 
     if args.test:
         print("Conversion tests:")

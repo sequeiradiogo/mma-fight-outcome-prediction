@@ -17,7 +17,6 @@ Usage:
 import argparse
 import sqlite3
 import sys
-import time
 from pathlib import Path
 
 from bs4 import BeautifulSoup

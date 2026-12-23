@@ -37,7 +37,6 @@ from config import (
     DB_V1_PATH,
     STARTING_ELO,
     MODELS_V1_PROD_DIR, MODELS_V1_DIR,
-    FINISH_CLASS_NAMES, DIVISIONS,
 )
 from predict import (
     compute_prediction,
@@ -93,7 +92,7 @@ def startup() -> None:
 class PredictRequest(BaseModel):
     red_fighter:  str = Field(...,  example="Islam Makhachev")
     blue_fighter: str = Field(...,  example="Charles Oliveira")
-    model:        str = Field("xgb", pattern="^(xgb|lr|rf|lgbm|mlp|ensemble|stacking)$", description="'xgb', 'lr', 'rf', 'lgbm', 'mlp', 'ensemble', or 'stacking'")
+    model:        str = Field("xgb", pattern="^(xgb|lr|rf|lgbm|mlp|ensemble)$", description="'xgb', 'lr', 'rf', 'lgbm', 'mlp', or 'ensemble'")
     division:     Optional[str]   = Field(None, example="lightweight")
     title_fight:  Optional[int]   = Field(0,    ge=0, le=1)
     five_rounds:  Optional[int]   = Field(None, ge=0, le=1,
@@ -312,7 +311,7 @@ def _run_prediction(req: PredictRequest, as_of: Optional[str] = None) -> Predict
     _model_labels = {
         "xgb": "XGBoost", "lr": "Logistic Regression", "rf": "Random Forest",
         "lgbm": "LightGBM", "mlp": "MLP Neural Network",
-        "ensemble": "Ensemble (Soft Vote)", "stacking": "Stacking Meta-Learner",
+        "ensemble": "Ensemble (Soft Vote)",
     }
 
     return PredictResponse(
@@ -684,7 +683,7 @@ class CardMatchup(BaseModel):
 
 class CardRequest(BaseModel):
     fights:     list[CardMatchup] = Field(..., min_length=1, max_length=15)
-    model:      str               = Field("ensemble", pattern="^(xgb|lr|rf|lgbm|mlp|ensemble|stacking)$")
+    model:      str               = Field("ensemble", pattern="^(xgb|lr|rf|lgbm|mlp|ensemble)$")
     event_name: Optional[str]     = None
     # Features are built as of this date (age, layoff, rankings, history), like training
     event_date: Optional[str]     = Field(None, pattern=r"^\d{4}-\d{2}-\d{2}$")

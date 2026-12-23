@@ -24,7 +24,6 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score
-from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBClassifier
 
@@ -40,7 +39,6 @@ from config import (
     META_COLS,
     MLP_PARAMS,
     MODEL_V1_ENSEMBLE_PATH,
-    MODEL_V1_STACKING_PATH,
     MODEL_V1_LGBM_FEATURES,
     MODEL_V1_LGBM_PATH,
     MODEL_V1_LR_FEATURES,
@@ -118,7 +116,7 @@ def _mirror(p: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     y = np.asarray(y)
     return np.concatenate([p, 1 - p]), np.concatenate([y, 1 - y])
 
-_ALL_MODELS = ["xgb", "lr", "rf", "lgbm", "mlp", "ensemble", "stacking"]
+_ALL_MODELS = ["xgb", "lr", "rf", "lgbm", "mlp", "ensemble"]
 
 
 # ── Data helpers ──────────────────────────────────────────────────────────────
@@ -153,8 +151,8 @@ def eval_fit_end(n: int) -> int:
     """Eval tier: every base model trains on rows [:eval_fit_end(n)].
 
     Rows [eval_fit_end(n):split] are the calibration window (LR Platt, MLP
-    isotonic, the ensemble's per-model calibrators, the stacking meta-model) and
-    must be out-of-sample for every base model. Until 2026-10 the tree models
+    isotonic, the ensemble's per-model calibrators) and must be out-of-sample
+    for every base model. Until 2026-10 the tree models
     trained on the whole [:split] window, so the ensemble calibrated them on
     in-sample predictions: calibrated test log-loss was RF 0.78 / LGBM 0.70
     instead of 0.63 / 0.64, and Optuna weighted them down accordingly.
@@ -545,107 +543,6 @@ def _tune_mlp(df: pd.DataFrame, n_trials: int) -> dict:
     return {**best, "random_state": RANDOM_STATE, "max_epochs": 300, "patience": 20}
 
 
-# ── Stacking meta-learner ─────────────────────────────────────────────────────
-
-def train_stacking(df: pd.DataFrame) -> None:
-    """
-    Train a LogisticRegression meta-learner on top of the 5 calibrated base models.
-
-    Uses the eval tier's chronological split:
-      - [:eval_fit_end]        -- base models were already trained here (no leakage)
-      - [eval_fit_end:split]   -- base model predictions on unseen data feed meta-LR
-      - [split:]  (20%)        -- honest hold-out for accuracy reporting
-
-    The stacking artifact is a dict with:
-      "meta": LogisticRegression fitted on stacked probs
-      "meta_scaler": StandardScaler for the stacked probability matrix
-      "specs": list of (m_key, m_path, f_path, s_path, is_lr)
-    """
-    log.info("=== Stacking Meta-Learner ===")
-
-    n       = len(df)
-    tr_end  = eval_fit_end(n)
-    cal_end = int(n * TRAIN_TEST_SPLIT)
-
-    df_meta = df.iloc[tr_end:cal_end]   # meta-train slice
-    df_test = df.iloc[cal_end:]          # honest hold-out
-
-    feature_cols = [c for c in df.columns if c not in META_COLS]
-
-    specs = [
-        ("xgb",  MODEL_V1_XGB_PATH,  MODEL_V1_XGB_FEATURES,  None,                False),
-        ("lr",   MODEL_V1_LR_PATH,   MODEL_V1_LR_FEATURES,   MODEL_V1_LR_SCALER,  True),
-        ("rf",   MODEL_V1_RF_PATH,   MODEL_V1_RF_FEATURES,   None,                False),
-        ("lgbm", MODEL_V1_LGBM_PATH, MODEL_V1_LGBM_FEATURES, None,                False),
-        ("mlp",  MODEL_V1_MLP_PATH,  MODEL_V1_MLP_FEATURES,  MODEL_V1_MLP_SCALER, True),
-    ]
-
-    def _raw_proba(artifact, feat_names, scaler, is_lr, X_df) -> np.ndarray:
-        Xm = X_df.reindex(columns=feat_names, fill_value=0).fillna(0)
-        base = artifact["base"] if is_lr else artifact
-        return symmetric_proba(
-            lambda Z: base.predict_proba(scaler.transform(Z) if scaler else Z.values)[:, 1], Xm)
-
-    loaded = []
-    for m_key, m_path, f_path, s_path, is_lr in specs:
-        if not m_path.exists() or not f_path.exists():
-            log.warning("Skipping %s -- not found", m_key)
-            continue
-        artifact   = joblib.load(m_path)
-        feat_names = joblib.load(f_path)
-        scaler     = joblib.load(s_path) if s_path and s_path.exists() else None
-        loaded.append((m_key, artifact, feat_names, scaler, is_lr))
-
-    if len(loaded) < 2:
-        log.error("Need at least 2 trained base models.")
-        sys.exit(1)
-
-    log.info("Building stacked feature matrix from %d models", len(loaded))
-    X_meta_df = df_meta[feature_cols]
-    X_test_df = df_test[feature_cols]
-    y_meta    = df_meta[TARGET_COL].values
-    y_test    = df_test[TARGET_COL].values
-
-    # Collect raw base-model probabilities (no additional calibration — meta-LR learns the mapping)
-    meta_probs = []
-    test_probs = []
-    for m_key, artifact, feat_names, scaler, is_lr in loaded:
-        meta_probs.append(_raw_proba(artifact, feat_names, scaler, is_lr, X_meta_df))
-        test_probs.append(_raw_proba(artifact, feat_names, scaler, is_lr, X_test_df))
-
-    X_meta_stack = np.column_stack(meta_probs)
-    X_test_stack = np.column_stack(test_probs)
-
-    X_meta_stack, y_meta = _mirror(X_meta_stack, y_meta)
-    meta_sc = StandardScaler()
-    X_meta_s = meta_sc.fit_transform(X_meta_stack)
-    X_test_s = meta_sc.transform(X_test_stack)
-
-    meta_lr = LogisticRegression(C=0.1, max_iter=1000, random_state=RANDOM_STATE)
-    meta_lr.fit(X_meta_s, y_meta)
-
-    acc = accuracy_score(y_test, meta_lr.predict(X_test_s))
-    log.info("Stacking test accuracy: %.2f%%", acc * 100)
-    print(f"Stacking test accuracy: {acc:.2%}")
-    print("Meta-LR coefficients per model:")
-    for (m_key, *_), coef in zip(loaded, meta_lr.coef_[0]):
-        print(f"  {m_key:<8s}  {coef:+.4f}")
-
-    # File names only, resolved next to stacking.joblib at load time: absolute
-    # paths pinned the artifact to this machine (a pickled WindowsPath doesn't
-    # even load on Linux).
-    loaded_keys = {x[0] for x in loaded}
-    joblib.dump({
-        "meta":        meta_lr,
-        "meta_scaler": meta_sc,
-        "specs":       [(m_key, m_path.name, f_path.name, s_path.name if s_path else None, is_lr)
-                        for m_key, m_path, f_path, s_path, is_lr in specs
-                        if m_key in loaded_keys],
-        "model_keys":  [x[0] for x in loaded],
-    }, MODEL_V1_STACKING_PATH)
-    log.info("Saved stacking.joblib")
-
-
 # ── Calibrated soft-vote ensemble ─────────────────────────────────────────────
 
 def train_ensemble(df: pd.DataFrame, prod: bool = False) -> None:
@@ -906,7 +803,7 @@ def main() -> None:
     stamp_models_dir(MODELS_V1_PROD_DIR if args.prod else MODELS_V1_DIR,
                      read_settings(csv_settings_path(CSV_V1_WITH_ELO)),
                      partial=args.model is not None)
-    targets = [args.model] if args.model else [m for m in _ALL_MODELS if m != "stacking"]
+    targets = [args.model] if args.model else _ALL_MODELS
 
     for target in targets:
         if target == "xgb":
@@ -921,8 +818,6 @@ def main() -> None:
             train_mlp(df, tune=args.tune, n_trials=args.trials, prod=args.prod)
         elif target == "ensemble":
             train_ensemble(df, prod=args.prod)
-        elif target == "stacking":
-            train_stacking(df)
 
 
 if __name__ == "__main__":

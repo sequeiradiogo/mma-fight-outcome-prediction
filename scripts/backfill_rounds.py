@@ -50,7 +50,6 @@ def _get_pending_fights(conn: sqlite3.Connection, limit: int | None) -> list[dic
 
 def _determine_r_idx(soup, r_fid: str) -> int:
     """Determine which table column index (0 or 1) corresponds to the red corner."""
-    from bs4 import BeautifulSoup
     sections = soup.select("section.b-fight-details__section.js-fight-section")
     if len(sections) <= 1:
         return 0

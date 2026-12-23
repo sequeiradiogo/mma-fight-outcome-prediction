@@ -2,10 +2,9 @@
 refresh_data.py -- Refresh the UFC database with new fight data from live scrapes.
 ====================================================================================
 
---auto  : Scrapes new fights from three sources since the last recorded event:
+--auto  : Scrapes new fights from two sources since the last recorded event:
             - ufcstats.com    (fight results and per-fight stats)
             - bestfightodds.com  (American moneyline odds)
-            - kaggle martj42/ufc-rankings  (UFC rankings snapshots)
           Converts scraped data into ufc-master.csv format, appends to the CSV,
           and rebuilds the DB from scratch via ingest_mdabbert. Run the v1 CSV
           enrichment scripts + ml/ML_data_preparation_v1.py + train_v1_models.py
@@ -275,8 +274,7 @@ def refresh_auto(dry_run: bool = False) -> None:
       2. Convert per-fight stats to pre-fight career snapshots (csv_builder)
       3. Append new rows to raw_data/ufc-master.csv
       4. Rebuild DB from updated CSV via ingest_mdabbert
-      5. Refresh rankings from Kaggle (non-blocking)
-      6. Rerun feature engineering + model training (steps 4-7)
+      5. Rerun feature engineering + model training (steps 4-7)
          -- ELO and all diff features are recomputed from scratch on the full updated DB
     """
     last_date = get_last_event_date()
@@ -346,14 +344,6 @@ def refresh_auto(dry_run: bool = False) -> None:
     log.info("Rebuilding DB from updated CSV via ingest_mdabbert...")
     from db.ingest_mdabbert import ingest
     ingest(_MASTER_CSV, DB_V1_PATH)
-
-    # ---- Rankings snapshot (optional -- non-blocking) ----
-    log.info("Refreshing UFC rankings from Kaggle...")
-    try:
-        from scrapers.ufc_rankings import refresh_rankings
-        refresh_rankings()
-    except Exception as exc:
-        log.warning("Rankings refresh skipped: %s", exc)
 
     log.info("Refresh complete. Run the v1 CSV enrichment scripts, ml/ML_data_preparation_v1.py, "
               "and ml/train_v1_models.py next.")

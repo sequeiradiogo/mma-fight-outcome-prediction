@@ -44,11 +44,8 @@ from config import (
     DIV_SPLM_STD_FALLBACK,
     DIVISIONS,
     FINISH_INV_STATS,
-    FINISH_METHOD_MAP,
     META_COLS,
     MIN_FIGHT_DATE,
-    NAME_ALIASES,
-    RANDOM_STATE,
     SAMPLE_WEIGHT_ALPHA,
     STARTING_ELO,
     TARGET_COL,
@@ -78,7 +75,7 @@ def compute_sample_weights(dates: pd.Series) -> np.ndarray | None:
     """Power-law decay weights: exp(-alpha * delta^beta), delta = max_year - year.
     beta=1 is flat exponential; beta>1 steepens decay for older fights.
     Returns None when SAMPLE_WEIGHT_ALPHA is 0 (uniform weights)."""
-    from config import SAMPLE_WEIGHT_ALPHA, SAMPLE_WEIGHT_BETA
+    from config import SAMPLE_WEIGHT_BETA
     if SAMPLE_WEIGHT_ALPHA == 0.0:
         return None
     years = pd.to_datetime(dates).dt.year.astype(float)

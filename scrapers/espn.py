@@ -404,25 +404,3 @@ def build_fighter_map(ufc_events: list[dict], ufc_conn) -> dict[str, str]:
     log.info("ESPN fighter map: %d UFC fights, %d unpaired, %d athletes mapped (%d with conflicting votes)",
              n_fights, n_unpaired, len(votes), conflicts)
     return {aid: c.most_common(1)[0][0] for aid, c in votes.items()}
-
-
-def map_card_fighters(card_date: str, card: list[tuple[str, str, str, str]]) -> dict[str, str]:
-    """UFCStats fighter_id -> ESPN athlete id for an upcoming card.
-
-    *card* is [(r_id, r_name, b_id, b_name)] from the UFCStats scrape. Debutants have
-    no completed UFC fight to pair, so the scheduled bouts on ESPN are paired instead.
-    Fails soft (returns what it found) -- the caller falls back to the stored map.
-    """
-    out: dict[str, str] = {}
-    try:
-        d = datetime.fromisoformat(card_date[:10])
-        events = [e for e in calendar([d.year]) if is_ufc_card(e)
-                  and abs((datetime.fromisoformat(_local_date(e["start"])) - d).days) <= 1]
-        for ev in events:
-            for r in event_fights(ev["event_id"]):
-                ids = pair_fight(r["r_name"], r["b_name"], card)
-                if ids:
-                    out[ids[0]], out[ids[1]] = r["r_espn_id"], r["b_espn_id"]
-    except (requests.RequestException, ValueError, KeyError) as exc:
-        log.warning("ESPN card mapping failed for %s: %s", card_date, exc)
-    return out

@@ -15,9 +15,8 @@ db/ingest_mdabbert.py so the full pipeline can be re-run without modification.
 import hashlib
 import sqlite3
 import sys
-from copy import deepcopy
-from datetime import date, datetime
-from dataclasses import dataclass, field
+from datetime import date
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -230,15 +229,6 @@ def _load_state_from_db(fighter_id: str, conn: sqlite3.Connection) -> _CareerSta
 
     if row is None:
         return _CareerState(fighter_id=fighter_id)
-
-    cols = [d[0] for d in conn.execute("SELECT * FROM fight_stats LIMIT 0").description]
-
-    def _v(name: str, default=0):
-        try:
-            v = row[cols.index(name) if name in cols else -1]
-            return v if v is not None else default
-        except (IndexError, ValueError):
-            return default
 
     # Use column names from the raw row (sqlite3.Row would be better but let's be safe)
     r = dict(zip(
