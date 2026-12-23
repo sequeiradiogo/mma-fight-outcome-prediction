@@ -79,8 +79,10 @@ RANDOM_STATE     = 42
 TARGET_COL       = "target"   # 1 = Red wins, 0 = Blue wins
 META_COLS        = ["fight_id", "date", "division", "target"]
 
+# All *_PARAMS below were tuned in 2026-06 on an older feature set; re-tuning on the
+# current data was worse (issue #42, docs/decisions.md "Hyperparameter tuning").
+
 # ── XGBoost Hyperparameters (tuned via Optuna, 100 trials, 2026-06-11) ───────
-# 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 XGB_PARAMS: dict = {
     "n_estimators":     674,
     "learning_rate":    0.011268,
@@ -94,7 +96,6 @@ XGB_PARAMS: dict = {
 }
 
 # ── Logistic Regression Hyperparameters (tuned via Optuna, 100 trials, 2026-06-11) ──
-# 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 LR_PARAMS: dict = {
     "C":            0.002849,
     "solver":       "lbfgs",
@@ -103,7 +104,6 @@ LR_PARAMS: dict = {
 }
 
 # ── Random Forest Hyperparameters (tuned via Optuna, 100 trials, 2026-06-11) ──
-# 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 RF_PARAMS: dict = {
     "n_estimators":      323,
     "max_depth":         10,
@@ -114,7 +114,6 @@ RF_PARAMS: dict = {
 }
 
 # ── LightGBM Hyperparameters (tuned via Optuna, 100 trials, 2026-06-11) ─────
-# 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 LGBM_PARAMS: dict = {
     "n_estimators":     563,
     "learning_rate":    0.010007,
@@ -127,7 +126,6 @@ LGBM_PARAMS: dict = {
 }
 
 # ── MLP Hyperparameters (PyTorch; tuned via Optuna, 100 trials, 2026-06-11) ──
-# 71 features (added head/body/leg acc, reach ratio, ewma rates)  |  68.1% ensemble 2025+
 MLP_PARAMS: dict = {
     "hidden_sizes": [64, 64],   # a list, not a tuple: DVC reads this file as params (dvc.yaml)
     "dropout":      0.4775,
@@ -151,9 +149,8 @@ EXCLUDE_STAT_KEYWORDS = [
     "_landed", "_atmpted", "sub_att", "ctrl", "kd",
 ]
 
-# Features to drop at training and inference time after feature selection.
-# Populated from scripts/feature_importance.py analysis (issue #43).
-# Keep empty until the diagnostic run has been reviewed.
+# Features built but dropped at training and inference time (docs/decisions.md,
+# "Feature selection and shrinkage").
 EXCLUDED_FEATURES: list[str] = [
     # Dead columns -- all zeros (phantom diffs from rolling stats join)
     "date_diff",

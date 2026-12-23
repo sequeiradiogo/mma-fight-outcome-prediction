@@ -25,22 +25,18 @@ logs/
 ml/*.csv
 ml/*.settings.joblib
 
-# Databases -- versioned with DVC (db/*.db.dvc are tracked; `dvc pull` fetches them)
+# Databases -- versioned with DVC (hashes in db/ufc_ufcstats.db.dvc and dvc.lock; `dvc pull` fetches them)
 db/*.db
 db/*_backup_*.db
 
 # Trained model artifacts -- versioned with DVC in the private R2 bucket (issue #70):
-# git tracks models_v1.dvc / models_v1_prod.dvc, `dvc pull` fetches the files.
+# dvc.lock records their hashes, `dvc pull` fetches the files.
 /models_v1
 /models_v1_prod
 
-# Raw source CSVs -- seed CSVs are tracked, others are not.
-# ufc-master.csv and the four espn_*.csv files are versioned with DVC in the
-# private R2 bucket since 2026-12 (issue #70 phase 2): git tracks their .dvc files.
+# Raw source CSVs -- versioned with DVC in the private R2 bucket (issue #70): git
+# tracks the scraped ones' .dvc files, and dvc.lock has the hash of ufc-master.csv.
 raw_data/*.csv
-!raw_data/ufcstats_fighters.csv
-!raw_data/ufcstats_fights.csv
-!raw_data/ufcstats_fight_stats.csv
 # ESPN response cache (scripts/scrape_espn_careers.py) -- resumable, never committed;
 # backed up to R2 as raw_data/espn_cache.tar.gz via DVC (issue #70)
 raw_data/espn_cache/
