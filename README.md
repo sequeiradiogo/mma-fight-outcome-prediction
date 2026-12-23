@@ -1,21 +1,21 @@
 # UFC Fight Predictor
 
-A machine-learning system that predicts UFC fight outcomes with **66.0% accuracy** on 2025-2026 fights (752 fights; 66.0% on the 350 most recent, which no part of training has seen). Predictions are generated weekly via GitHub Actions and published to [`predictions/`](./predictions/).
+A machine-learning system that predicts UFC fight outcomes with **66.8% accuracy** on 2025-2026 fights (847 fights; 65.2% on the 359 most recent, which no part of training has seen). Predictions are generated weekly via GitHub Actions and published to [`predictions/`](./predictions/).
 
 ---
 
 ## Results
 
-**Backtest** (`python scripts/backtest_v1.py --from-year 2025`, ensemble, 2026-10-28 retrain):
+**Backtest** (`python scripts/backtest_v1.py --from-year 2025`, ensemble, 2026-12-09 retrain):
 
 | Period | Fights | Accuracy |
 |--------|--------|----------|
-| 2025 | 431 | 66.8% |
-| 2026 | 321 | 64.8% |
-| **Total** | **752** | **66.0%** |
-| Hold-out (Nov 2025 - Sep 2026, untouched by any fit) | 350 | 66.0% |
+| 2025 | 431 | 67.5% |
+| 2026 | 416 | 66.1% |
+| **Total** | **847** | **66.8%** |
+| Hold-out (Mar - Dec 2026, untouched by any fit) | 359 | 65.2% |
 
-**Live track record** (Jun-Oct 2026, 18 events, 166 fights with odds): model 56.0%, bookmaker favorite 71.7% on the same fights. The bookmaker favorite is the baseline that matters, and the model doesn't beat it yet. The naive "always pick Red corner" baseline is ~55%.
+On the 338 hold-out fights with odds, the model gets 65.7% and the bookmaker favorite 70.1%: the model doesn't beat the favorite yet. Live results for every event are in [`predictions/SUMMARY.md`](./predictions/SUMMARY.md).
 
 ---
 
@@ -31,7 +31,7 @@ UFCStats.com  -->  UFCStats DB (raw per-fight stats)
                        |
               v1 Feature CSV (69 diff features, Red - Blue)
                        |
-    XGBoost / LR / RF / LightGBM / MLP  -->  Ensemble (66.0%)
+    XGBoost / LR / RF / LightGBM / MLP  -->  Ensemble (66.8%)
                        |
                   Predictions
 ```
@@ -208,6 +208,7 @@ ufc-predictor/
 ├── predictions/                  -- Weekly prediction outputs (MD + HTML)
 ├── raw_data/ufc-master.csv       -- Source CSV (versioned with DVC; 2,330 fighters, 7,476 fights)
 │
+├── docs/                         -- architecture.md (reference) and decisions.md (experiments, why)
 └── tests/                        -- Unit + integration tests
 ```
 
@@ -217,14 +218,14 @@ ufc-predictor/
 
 | Model | 2025+ Accuracy | Notes |
 |-------|---------------|-------|
-| XGBoost | 66.2% | Default params; tuning consistently hurts |
-| Logistic Regression | 66.4% | Platt-calibrated |
-| Random Forest | 66.2% | |
-| LightGBM | 65.6% | |
-| MLP | 63.8% | PyTorch |
-| **Ensemble** | **66.0%** | Calibrated soft-vote (2026-10-28: Optuna weights + temperature; equal weights since 2026-11) |
+| XGBoost | 66.6% | Default params; tuning consistently hurts |
+| Logistic Regression | 65.9% | Platt-calibrated |
+| Random Forest | 66.1% | |
+| LightGBM | 67.3% | |
+| MLP | 65.5% | PyTorch |
+| **Ensemble** | **66.8%** | Calibrated soft-vote (plain mean of the five models) |
 
-Eval-tier models (`models_v1/`), 752 fights, 2026-10-28 retrain. On a single backtest run the individual models (except the MLP) land within about a point of each other, so no one of them is clearly better. The ensemble is used for predictions because it gives better-calibrated probabilities (lower hold-out log-loss), not higher accuracy. Live predictions load the production tier (`models_v1_prod/`), which is trained on 100% of the data and borrows the eval ensemble's weights and temperature (equal and 1.0 since 2026-11).
+Eval-tier models (`models_v1/`), 847 fights, 2026-12-09 retrain. On a single backtest run the individual models land within about two points of each other, so no one of them is clearly better. The ensemble is used for predictions because it gives better-calibrated probabilities (lower hold-out log-loss), not higher accuracy. Live predictions load the production tier (`models_v1_prod/`), which is trained on 100% of the data and borrows the eval ensemble's weights and temperature (equal and 1.0 since 2026-11).
 
 Training data: post-2018 fights only (adversarial validation confirmed distribution shift pre-2018). Evaluated with `--from-year 2025` because the chronological 80/20 split falls around Feb 2025, which puts 2024 and earlier in the training window.
 
