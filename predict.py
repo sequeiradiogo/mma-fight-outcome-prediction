@@ -1485,16 +1485,9 @@ def compute_prediction(
         "lgbm":     (models_dir / "lightgbm.joblib",            models_dir / "lgbm_features.joblib", None,                              False),
         "mlp":      (models_dir / "mlp.joblib",                 models_dir / "mlp_features.joblib",  models_dir / "mlp_scaler.joblib",  True),
         "ensemble": (models_dir / "ensemble.joblib",            None,                                None,                              False),
-        "stacking": (models_dir / "stacking.joblib",            None,                                None,                              False),
     }
     model_path, features_path, scaler_path, _is_lr = _paths[model_type]
-    if model_type == "stacking" and not model_path.exists() and (MODELS_V1_DIR / "stacking.joblib").exists():
-        # Stacking is only trained on the eval tier (its meta-model needs
-        # out-of-sample base predictions), so the prod tier never has one
-        log.info("No prod stacking model -- using the eval tier's")
-        model_path = MODELS_V1_DIR / "stacking.joblib"
-    # Shrink live features exactly as this model was trained (ml/shrinkage.py);
-    # stacking may come from the eval tier above, so read next to the model.
+    # Shrink live features exactly as this model was trained (ml/shrinkage.py)
     shrink_settings = read_settings(model_path.parent / SHRINK_SETTINGS)
 
     script_map = {
@@ -1504,7 +1497,6 @@ def compute_prediction(
         "lgbm":     "ml/train_v1_models.py --model lgbm",
         "mlp":      "ml/train_v1_models.py --model mlp",
         "ensemble": "ml/train_v1_models.py --model ensemble",
-        "stacking": "ml/train_v1_models.py --model stacking",
     }
     if not model_path.exists():
         script = script_map[model_type]
@@ -1522,9 +1514,6 @@ def compute_prediction(
         ensemble_calibrators = artifact.get("calibrators", {})
         ensemble_temperature = artifact.get("temperature", 1.0)
         model = base_model = platt = None
-    elif model_type == "stacking":
-        model = base_model = platt = None
-        ensemble_weights = None
     elif isinstance(artifact, dict):
         base_model  = artifact["base"]
         platt       = artifact["platt"]
@@ -1816,39 +1805,6 @@ def compute_prediction(
         p_red = apply_temperature(float(np.average(model_probas, axis=0, weights=active_weights)[1]),
                                   ensemble_temperature)
         proba = [1 - p_red, p_red]
-    elif model_type == "stacking":
-        # Run each base model, collect calibrated probs, feed to meta-LR
-        stk_specs  = artifact.get("specs", [])
-        meta_lr    = artifact["meta"]
-        meta_sc    = artifact["meta_scaler"]
-        base_probs = []
-        for m_key, m_path, f_path, s_path, m_is_lr in stk_specs:
-            # Base models sit next to stacking.joblib; older artifacts stored
-            # absolute paths, so only the file name is used
-            m_path = model_path.parent / Path(m_path).name
-            f_path = model_path.parent / Path(f_path).name
-            s_path = model_path.parent / Path(s_path).name if s_path else None
-            if not m_path.exists() or not f_path.exists():
-                log.warning("Stacking: base model %s not found, using 0.5", m_key)
-                base_probs.append(0.5)
-                continue
-            m_art  = joblib.load(m_path)
-            m_feat = joblib.load(f_path)
-            m_sc   = joblib.load(s_path) if s_path and s_path.exists() else None
-            Xm = build_feature_vector(
-                red_stats, blue_stats, elo_r, elo_b, form_r, form_b,
-                division, title_fight, m_feat, extra_r=extra_r, extra_b=extra_b, shrink=shrink_settings,
-            ).fillna(0)
-            m_base = m_art["base"] if m_is_lr else m_art
-            raw_p  = float(symmetric_proba(
-                lambda Z: m_base.predict_proba(m_sc.transform(Z) if m_sc is not None else Z.values)[:, 1],
-                Xm,
-            )[0])
-            base_probs.append(raw_p)
-        stacked  = np.array(base_probs).reshape(1, -1)
-        stacked_s = meta_sc.transform(stacked)
-        red_p    = float(meta_lr.predict_proba(stacked_s)[0, 1])
-        proba    = [1 - red_p, red_p]
     else:
         X = build_feature_vector(
             red_stats, blue_stats,
@@ -1969,7 +1925,6 @@ def predict_fight(
         "lgbm":     "LightGBM",
         "mlp":      "MLP Neural Network",
         "ensemble": "Ensemble (Soft Vote)",
-        "stacking": "Stacking Meta-Learner",
     }
     model_label = model_labels.get(model_type, model_type)
 
@@ -2063,9 +2018,9 @@ Examples
     parser.add_argument("blue_fighter", help="Blue corner fighter name (partial OK)")
     parser.add_argument(
         "--model",
-        choices=["xgb", "lr", "rf", "lgbm", "mlp", "ensemble", "stacking"],
+        choices=["xgb", "lr", "rf", "lgbm", "mlp", "ensemble"],
         default="xgb",
-        help="Model: 'xgb' = XGBoost (default), 'lr' = Logistic Regression, 'rf' = Random Forest, 'lgbm' = LightGBM, 'mlp' = MLP Neural Network, 'ensemble' = Soft-Vote Ensemble, 'stacking' = Stacking Meta-Learner",
+        help="Model: 'xgb' = XGBoost (default), 'lr' = Logistic Regression, 'rf' = Random Forest, 'lgbm' = LightGBM, 'mlp' = MLP Neural Network, 'ensemble' = Soft-Vote Ensemble",
     )
     parser.add_argument(
         "--division",

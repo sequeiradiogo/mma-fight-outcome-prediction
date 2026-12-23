@@ -69,7 +69,7 @@ Main tables:
 - **`fight_stats`** -- two rows per fight (one per corner): raw per-fight stats (`kd`, `sig_str_landed/atmpted`, `total_str_landed/atmpted`, `head_landed/atmpted`, `body_landed/atmpted`, `leg_landed/atmpted`, `dist/clinch/ground landed/atmpted`, `td_landed/atmpted`, `sub_att`, `reversals`, `ctrl`, `total_fight_time`) plus all rolling columns added by `rolling.py` (accuracies, rates, splm, sapm, str_def, td_avg, td_def, sub_avg, wins, losses, etc.). `reversals` was added by `backfill_reversals.py` after the initial scrape. `total_fight_time` is the CUMULATIVE seconds this fighter had fought **before** this fight (0 on debut), NOT this fight's own duration -- see the `total_fight_time` rule in decisions.md.
 
 - **`fight_stats_rounds`** -- two rows per fight per round (one per corner): same columns as `fight_stats` per-fight counts but scoped to one round. Populated by `scripts/backfill_rounds.py` (historical backfill) and by the scraper going forward. Primary key `(fight_id, fighter_id, round)`. Round 0 is a sentinel row used by the backfill to mark fights where UFCStats had no round data. Used by `add_computed_features_to_csv.py` to compute R1 rolling features (`ewma_ctrl_r1`, `ewma_splm_r1`, `ewma_reversals_r1`).
-- **`rankings`** -- `fighter_id`, `division`, `rank`, `date`: Kaggle ranking snapshots stored by `refresh_data.py` (`scrapers/ufc_rankings.py`). The rank feature doesn't read it: it comes from `rankings_history.csv`
+- **`rankings`** -- `fighter_id`, `division`, `rank`, `date`: old Kaggle ranking snapshots (up to 2026-06-02). Nothing writes or reads it since 2026-12. The rank feature doesn't use it: it comes from `rankings_history.csv`
 
 Fighter IDs are hex strings from UFCStats.com URLs (e.g. `c2299ec916bc7c56`). Red/Blue corners are read from the fight detail page's `div.b-fight-details__person` divs (first = Red, second = Blue), not from the event listing.
 
@@ -156,7 +156,6 @@ All v1 models are saved to `models_v1/` as `.joblib` files, gitignored and versi
 | Random Forest | `random_forest.joblib`, `rf_features.joblib` | Default params in `config.RF_PARAMS` |
 | LightGBM | `lightgbm.joblib`, `lgbm_features.joblib` | Default params in `config.LGBM_PARAMS` |
 | MLP | `mlp.joblib`, `mlp_scaler.joblib`, `mlp_features.joblib` | PyTorch MLP (`ml/pytorch_mlp.py`), isotonic-calibrated |
-| Stacking | `stacking.joblib` | Meta-model over base model predictions; trained separately via `--model stacking`, not part of the default "train all" run. Selectable in `predict.py`/`api.py` (`--model stacking`; always the eval tier's artifact, since there is no prod one) but not in `predict_event.py`, which only supports `xgb`/`lr`/`rf`/`lgbm`/`ensemble`. Base models are stored as file names next to `stacking.joblib` (they were absolute paths) |
 | Ensemble | `ensemble.joblib` | Calibrated soft-vote: plain mean of the 5 calibrated models, no temperature (issue #73) -- **this is the model actually used for predictions** |
 
 **Production tier (`models_v1_prod/`)**: A second, parallel set of the same model artifacts, trained on **100% of the data** (no train/test split) via `train_v1_models.py --prod`. This is what `predict.py` and `predict_event.py` actually load for live predictions -- the `models_v1/` eval tier exists solely for honest backtesting/tuning, since a model trained on all data can't be honestly evaluated on a held-out set. The prod ensemble borrows its per-model weights and final temperature from the eval ensemble (equal and 1.0 since issue #73) and its calibrators are fit on eval-model predictions on the last 20% of data. `predict.py`/`predict_event.py` auto-select `models_v1_prod/` when it exists and is non-empty, falling back to `models_v1/` otherwise.
@@ -244,10 +243,9 @@ python -m pytest tests/test_refresh.py::TestParseAmericanOdds -v
 
 # Train v1 models (mdabbert career-aggregate DB) -- PRIMARY PREDICTION MODELS
 python ml/train_v1_models.py                          # all models (xgb/lr/rf/lgbm/mlp/ensemble) -- eval tier, models_v1/
-python ml/train_v1_models.py --model xgb              # single model (choices: xgb, lr, rf, lgbm, mlp, ensemble, stacking)
+python ml/train_v1_models.py --model xgb              # single model (choices: xgb, lr, rf, lgbm, mlp, ensemble)
 python ml/train_v1_models.py --tune --trials 100      # with Optuna tuning (base models)
 python ml/train_v1_models.py --model ensemble         # ensemble only: per-model calibrators + plain mean (fast)
-python ml/train_v1_models.py --model stacking         # stacking meta-model (not included in the default "all" run)
 python ml/train_v1_models.py --prod                   # train production tier on 100% of data -- models_v1_prod/
 
 # Train the finish-type (Decision/KO-TKO/Submission) classifier -- standalone, not part of "train all"
@@ -303,7 +301,7 @@ dvc metrics diff HEAD~1                              # vs the previous refresh
 dvc params diff                                      # config.py constants the stages track (dvc.yaml params)
 dvc exp run -S config.py:SHRINK_K=12                 # try a config change without touching the tracked data (dvc exp show)
 
-# Incremental data refresh (scrapes new fights + odds + rankings, appends raw rows to ufc-master.csv, re-ingests ufc_v2.db; used by
+# Incremental data refresh (scrapes new fights + odds, appends raw rows to ufc-master.csv, re-ingests ufc_v2.db; used by
 # monthly-refresh.yml). Does NOT enrich or retrain: run backfill_rounds, backfill_reversals and rolling.py after it, then dvc repro
 python scripts/refresh_data.py --auto
 python scripts/refresh_data.py --auto --dry-run       # preview scrape, no writes
@@ -351,7 +349,4 @@ python scripts/backtest_v1.py --model ensemble
 
 # Start the REST API
 uvicorn api:app --reload
-
-# Add odds columns to DB (one-time migration)
-python utils/odds.py --migrate
 ```

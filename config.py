@@ -38,7 +38,6 @@ MODEL_V1_ENSEMBLE_PATH = MODELS_V1_DIR / "ensemble.joblib"
 MODEL_V1_MLP_PATH      = MODELS_V1_DIR / "mlp.joblib"
 MODEL_V1_MLP_FEATURES  = MODELS_V1_DIR / "mlp_features.joblib"
 MODEL_V1_MLP_SCALER    = MODELS_V1_DIR / "mlp_scaler.joblib"
-MODEL_V1_STACKING_PATH = MODELS_V1_DIR / "stacking.joblib"
 MODEL_V1_FINISH_PATH      = MODELS_V1_DIR / "finish_type.joblib"
 MODEL_V1_FINISH_FEATURES  = MODELS_V1_DIR / "finish_type_features.joblib"
 
