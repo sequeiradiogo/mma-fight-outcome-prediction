@@ -44,8 +44,8 @@ The ensemble is the plain mean of five calibrated base models. Fitted weights an
 
 **Clone and install:**
 ```bash
-git clone https://github.com/sequeiradiogo/ufc-predictor.git
-cd ufc-predictor
+git clone https://github.com/sequeiradiogo/mma-fight-outcome-prediction.git
+cd mma-fight-outcome-prediction
 pip install -r requirements.txt
 ```
 
@@ -170,7 +170,7 @@ GitHub Actions workflows keep the system running without manual intervention:
 ## Project structure
 
 ```
-ufc-predictor/
+mma-fight-outcome-prediction/
 ├── predict.py                    -- Prediction CLI (start here)
 ├── api.py                        -- FastAPI REST wrapper
 ├── config.py                     -- All paths and constants

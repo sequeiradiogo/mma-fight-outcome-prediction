@@ -23,7 +23,7 @@ from config import FINISH_CLASS_NAMES
 from scripts import score_event
 
 SCHEMA = 1
-SUMMARY_URL = "https://github.com/sequeiradiogo/ufc-predictor/blob/main/predictions/SUMMARY.md"
+SUMMARY_URL = "https://github.com/sequeiradiogo/mma-fight-outcome-prediction/blob/main/predictions/SUMMARY.md"
 # The track record only counts events predicted by the fixed model: the 2026-10-19..21 retrains
 # (Kaggle leak, calibration window, feature pruning) changed it enough that earlier events say
 # little about it. SUMMARY.md keeps the full history.
