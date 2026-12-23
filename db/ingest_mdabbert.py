@@ -1,8 +1,7 @@
 """
 ingest_mdabbert.py — Ingest the mdabbert-format UFC CSV into the project database.
 
-Replaces pipeline steps 1-3 (raw_sql_database, keys, rolling) when the source
-data uses mdabbert column names (R_fighter, B_fighter, R_avg_SIG_STR_landed …)
+For source data that uses mdabbert column names (R_fighter, B_fighter, R_avg_SIG_STR_landed …)
 rather than the original UFCStats hex-ID format.
 
 The mdabbert CSV already contains career-average stats going into each fight so

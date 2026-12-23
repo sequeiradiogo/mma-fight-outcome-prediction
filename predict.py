@@ -628,10 +628,6 @@ def get_latest_stats(conn: sqlite3.Connection, fighter_id: str) -> pd.Series:
 
 # ── ELO ───────────────────────────────────────────────────────────────────────
 
-def _expected_score(rating_a: float, rating_b: float) -> float:
-    return 1.0 / (1.0 + 10 ** ((rating_b - rating_a) / 200))
-
-
 def compute_current_elo(conn: sqlite3.Connection) -> dict[str, float]:
     """
     Replay every fight in chronological order and return each fighter's ELO
@@ -705,24 +701,6 @@ def compute_recent_form(
 
 
 # ── Extra features: bio, finish rates, inactivity, SOS ───────────────────────
-
-def get_fighter_bio(conn: sqlite3.Connection, fighter_id: str) -> dict[str, object]:
-    """Return height (cm), reach (cm), and stance for a fighter."""
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT height, reach, stance FROM fighters WHERE fighter_id = ?",
-        (fighter_id,),
-    )
-    row = cur.fetchone()
-    if not row:
-        return {"height": 0.0, "reach": 0.0, "stance": "orthodox"}
-    h, r, s = row
-    return {
-        "height": float(h) if h is not None else 0.0,
-        "reach":  float(r) if r is not None else 0.0,
-        "stance": (s or "Orthodox").strip(),
-    }
-
 
 def compute_finish_rates_single(
     conn: sqlite3.Connection, fighter_id: str, before_date: str | None = None

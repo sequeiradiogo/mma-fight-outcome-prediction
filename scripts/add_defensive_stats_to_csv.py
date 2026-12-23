@@ -4,9 +4,8 @@ scripts/add_defensive_stats_to_csv.py
 Add R_sapm, B_sapm, R_str_def, B_str_def, R_td_def, B_td_def columns to
 ufc-master.csv by looking up pre-fight rolling values from the UFCStats DB.
 
-These stats were previously cross-referenced at feature-build time via
-enrich_from_v2(). Adding them to the CSV makes it self-contained and
-removes the UFCStats DB dependency from ML_data_preparation_v1.py.
+Keeping them in the CSV makes it self-contained: ML_data_preparation_v1.py
+doesn't read the UFCStats DB.
 
 Also rounds all numeric columns to 2 decimal places.
 
