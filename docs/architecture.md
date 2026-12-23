@@ -48,6 +48,16 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 
 `DB_PATH` in `config.py` points to `DB_UFCSTATS_PATH` (UFCStats). `DB_V1_PATH` points to `ufc_v2.db` (mdabbert).
 
+**Confusing names** (leftovers of the removed v2 pipeline):
+
+| Name | What it really is |
+|---|---|
+| `ufc_v2.db`, `DB_V1_PATH`, `_DB_MDABBERT`, "mdabbert DB", "v1 DB" | all the same file: the career-aggregate DB of the v1 pipeline |
+| `DB_PATH`, `DB_UFCSTATS_PATH` | both the UFCStats DB |
+| `conn_v2`, `*_fid_v2`, `_get_v2_defensive_stats` in `predict.py` | the **UFCStats** DB, not `ufc_v2.db` (there, `conn` is `ufc_v2.db`) |
+| `total_fight_time` | UFCStats DB: seconds fought before the fight. `ufc_v2.db`: `wins + losses`, only used to detect debuts |
+| "V2" in `validate_prod_retrain.py` / `prod_v2_shadow.csv` | a candidate design of the prod tier (issue #76), unrelated to either DB |
+
 **Important**: the mdabbert DB (`ufc_v2.db`) isn't updated per event -- `monthly-refresh.yml` runs the full chain once a month. To update it sooner, trigger that workflow by hand, or run the same steps locally: `scripts/refresh_data.py --auto`, `backfill_rounds.py`, `backfill_reversals.py`, `db/rolling.py`, then `dvc repro`. An eval-only retrain doesn't change live predictions: they load `models_v1_prod/` (`--prod`). `scripts/sync_v1_from_v2.py` is an older way to rebuild `ufc_v2.db`; the pipeline doesn't use it (see decisions.md).
 
 ### UFCStats DB schema (`db/ufc_ufcstats.db`)
@@ -55,10 +65,11 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 Main tables:
 
 - **`fighters`** -- one row per fighter: `fighter_id` (hex from UFCStats URL), `name`, `height`, `reach`, `stance`, `dob`
-- **`fights`** -- one row per fight: `fight_id`, `event_id`, `date`, `division`, `r_fighter_id`, `b_fighter_id`, `winner_id`, `method`, `title_fight`, `odds_red`, `odds_blue`
-- **`fight_stats`** -- two rows per fight (one per corner): raw per-fight stats (`kd`, `sig_str_landed`, `sig_str_atmpted`, `head_landed/atmpted`, `body_landed/atmpted`, `leg_landed/atmpted`, `dist/clinch/ground landed/atmpted`, `td_landed/atmpted`, `sub_att`, `reversals`, `ctrl`, `total_fight_time`) plus all rolling columns added by `rolling.py` (accuracies, rates, splm, sapm, str_def, td_avg, td_def, sub_avg, wins, losses, etc.). `reversals` was added by `backfill_reversals.py` after the initial scrape. `total_fight_time` is the CUMULATIVE seconds this fighter had fought **before** this fight (0 on debut), NOT this fight's own duration -- see the `total_fight_time` rule in decisions.md.
+- **`fights`** -- one row per fight: `fight_id`, `event_id`, `date`, `division`, `r_fighter_id`, `b_fighter_id`, `winner_id`, `method`, `finish_details`, `finish_round`, `match_time_sec` (time into the last round), `no_of_rounds` (scheduled), `title_fight`, `gender`, `location`, `country`, `odds_red`, `odds_blue`
+- **`fight_stats`** -- two rows per fight (one per corner): raw per-fight stats (`kd`, `sig_str_landed/atmpted`, `total_str_landed/atmpted`, `head_landed/atmpted`, `body_landed/atmpted`, `leg_landed/atmpted`, `dist/clinch/ground landed/atmpted`, `td_landed/atmpted`, `sub_att`, `reversals`, `ctrl`, `total_fight_time`) plus all rolling columns added by `rolling.py` (accuracies, rates, splm, sapm, str_def, td_avg, td_def, sub_avg, wins, losses, etc.). `reversals` was added by `backfill_reversals.py` after the initial scrape. `total_fight_time` is the CUMULATIVE seconds this fighter had fought **before** this fight (0 on debut), NOT this fight's own duration -- see the `total_fight_time` rule in decisions.md.
 
 - **`fight_stats_rounds`** -- two rows per fight per round (one per corner): same columns as `fight_stats` per-fight counts but scoped to one round. Populated by `scripts/backfill_rounds.py` (historical backfill) and by the scraper going forward. Primary key `(fight_id, fighter_id, round)`. Round 0 is a sentinel row used by the backfill to mark fights where UFCStats had no round data. Used by `add_computed_features_to_csv.py` to compute R1 rolling features (`ewma_ctrl_r1`, `ewma_splm_r1`, `ewma_reversals_r1`).
+- **`rankings`** -- `fighter_id`, `division`, `rank`, `date`: Kaggle ranking snapshots stored by `refresh_data.py` (`scrapers/ufc_rankings.py`). The rank feature doesn't read it: it comes from `rankings_history.csv`
 
 Fighter IDs are hex strings from UFCStats.com URLs (e.g. `c2299ec916bc7c56`). Red/Blue corners are read from the fight detail page's `div.b-fight-details__person` divs (first = Red, second = Blue), not from the event listing.
 
@@ -66,9 +77,9 @@ Fighter IDs are hex strings from UFCStats.com URLs (e.g. `c2299ec916bc7c56`). Re
 
 Three tables:
 
-- **`fighters`** -- one row per fighter: `fighter_id` (MD5 hash of name), `name`, `height`, `reach`, `stance`, `dob`, `weight`
-- **`fights`** -- one row per fight: `fight_id`, `event_id`, `date`, `r_fighter_id`, `b_fighter_id`, `winner_id`, `method`, `division`, `title_fight`, plus pre-computed fight-level features: `grapple_ratio_diff`, `striker_vs_wrestler`, `wrestler_vs_striker`, `southpaw_adv_diff`, `both_southpaw`, `weightclass_rank_diff`, and 12 `div_*` one-hot columns
-- **`fight_stats`** -- two rows per fight (one per corner): career-aggregate stats at the time of the fight (`avg_sig_str_pct`, `avg_td_pct`, `splm`, `td_avg`, `avg_sub_att`, `win_by_ko`, `win_by_sub`, `win_by_dec_unanimous`, `win_by_dec_split`, `wins`, `losses`, `career_win_streak`, `career_lose_streak`, `longest_win_streak`, `total_rounds_fought`, `total_title_bouts`, `total_fight_time`, `height`, `reach`, `stance`, `age`, `weightclass_rank`) plus pre-computed features: `elo`, `glicko`, `glicko_rd`, `recent_win_rate`, `recent_finish_rate`, `sos`, `str_acc_slope`, `splm_slope`, `td_acc_slope`, `ko_rate`, `sub_rate`, `dec_rate`, `days_since_last`, `ko_vuln`, `kd_received`, `sapm`, `str_def`, `td_def`, `head_def`, `body_def`, `dist_def`, `ground_def`, `opp_adj_head_acc`, `opp_adj_body_acc`, `opp_adj_dist_acc`, `adj_str_def`, `adj_acc_def`, `career_reversals`, `ewma_reversals`, `ewma_ctrl_r1`, `ewma_splm_r1`, `ewma_reversals_r1`
+- **`fighters`** -- one row per fighter: `fighter_id` (MD5 hash of the name), `name`, `height`, `reach`, `stance`
+- **`fights`** -- one row per fight: `fight_id`, `date`, `r_fighter_id`, `b_fighter_id`, `winner_id`, `method`, `division`, `title_fight`, `finish_round`, `match_time_sec`, `no_of_rounds`, `gender`, `odds_red`, `odds_blue`, plus pre-computed fight-level features: `grapple_ratio_diff`, `striker_vs_wrestler`, `wrestler_vs_striker`, `southpaw_adv_diff`, `both_southpaw`, `weightclass_rank_diff`, and 12 `div_*` one-hot columns
+- **`fight_stats`** -- two rows per fight (one per corner): career-aggregate stats at the time of the fight (`avg_sig_str_pct`, `avg_td_pct`, `splm`, `td_avg`, `avg_sub_att`, `win_by_ko`, `win_by_sub`, `win_by_dec_unanimous`, `win_by_dec_split`, `wins`, `losses`, `career_win_streak`, `career_lose_streak`, `longest_win_streak`, `total_rounds_fought`, `total_title_bouts`, `total_fight_time`, `height`, `reach`, `stance`, `age`, `weightclass_rank`) plus pre-computed features: `elo`, `glicko`, `glicko_rd`, `recent_win_rate`, `recent_finish_rate`, `sos`, `str_acc_slope`, `splm_slope`, `td_acc_slope`, `ko_rate`, `sub_rate`, `dec_rate`, `days_since_last`, `ko_vuln`, `kd_received`, `sapm`, `str_def`, `td_def`, `head_acc`, `body_acc`, `leg_acc`, `head_def`, `body_def`, `dist_def`, `ground_def`, the `ewma_*` accuracies and rates, `str_acc_var`, `opp_adj_splm`, `opp_adj_td_avg`, `opp_adj_head_acc`, `opp_adj_body_acc`, `opp_adj_dist_acc`, `adj_str_def`, `adj_acc_def`, `adj_sig_land_ratio`, the pre-UFC features (`ext_*`, `pro_*`, `mma_elo`), `career_reversals`, `ewma_reversals`, `ewma_ctrl_r1`, `ewma_splm_r1`, `ewma_reversals_r1`
 
 Note: `sapm`, `str_def`, `td_def` are enriched at CSV-build time from the UFCStats DB by `add_defensive_stats_to_csv.py`, then stored in `ufc-master.csv` and ingested into the mdabbert DB. `ML_data_preparation_v1.py` no longer does live cross-DB lookups.
 
