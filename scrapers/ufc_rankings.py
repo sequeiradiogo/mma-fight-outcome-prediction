@@ -18,14 +18,12 @@ Schema created if not present:
 """
 
 import difflib
-import io
 import re
 import shutil
 import sqlite3
 import sys
 import tempfile
 import zipfile
-from datetime import date
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent

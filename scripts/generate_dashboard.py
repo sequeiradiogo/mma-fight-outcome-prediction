@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from scripts.predict_event import generate_html, _format_date, MODEL_LABELS
+from scripts.predict_event import generate_html
 
 
 def _load_json(json_path: Path) -> dict:

@@ -37,7 +37,6 @@ from config import (
     DB_V1_PATH,
     STARTING_ELO,
     MODELS_V1_PROD_DIR, MODELS_V1_DIR,
-    FINISH_CLASS_NAMES, DIVISIONS,
 )
 from predict import (
     compute_prediction,

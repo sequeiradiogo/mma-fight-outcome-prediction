@@ -41,7 +41,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
 from config import DB_PATH, CSV_MASTER
-from predict import search_fighter, resolve_fighter
+from predict import resolve_fighter
 from utils.logger import get_logger
 
 log = get_logger(__name__)
@@ -145,7 +145,6 @@ def run_csv(csv_path: Path, apply: bool, force: bool) -> None:
 
     already_filled = sum(1 for _, _, _, had in matched if had)
     to_write       = [(fid, r, b) for fid, r, b, had in matched if (not had or force) and b is not None]
-    skipped        = len(matched) - len(to_write)
 
     print()
     print(f"  CSV rows with odds : {len(df):>6}")

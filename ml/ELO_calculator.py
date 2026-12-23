@@ -400,7 +400,6 @@ def _replay_fights_glicko_by_division(
     red_rd_pre      : pre-fight RD for red
     blue_rd_pre     : pre-fight RD for blue
     """
-    import numpy as np
 
     df = df.copy()
     df["date"] = pd.to_datetime(df["date"])

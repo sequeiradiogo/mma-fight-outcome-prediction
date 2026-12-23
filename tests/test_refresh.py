@@ -10,7 +10,6 @@ Tests for the incremental refresh pipeline:
 import re
 import sqlite3
 import sys
-import tempfile
 from datetime import date
 from pathlib import Path
 

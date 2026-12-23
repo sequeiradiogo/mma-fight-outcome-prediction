@@ -222,7 +222,6 @@ Single source of truth for all paths, constants, and hyperparameters. Always imp
 - `XGB_PARAMS`, `LR_PARAMS`, `RF_PARAMS`, `LGBM_PARAMS`, `MLP_PARAMS`, `FINISH_XGB_PARAMS` -- hyperparameters; do not re-tune without a solid reason
 - `MIN_FIGHT_DATE` -- training data cutoff (currently `"2018-01-01"`; see issue #47)
 - `SAMPLE_WEIGHT_ALPHA` / `SAMPLE_WEIGHT_BETA` -- power-law decay weight: `exp(-alpha * delta^beta)`; `alpha=0.01, beta=1.5` in production (issue #54)
-- `EXCLUDE_STAT_KEYWORDS` -- columns excluded from the diff feature loop
 - `EXCLUDED_FEATURES` -- features dropped at training and inference time; what was dropped and why: [decisions.md](decisions.md#feature-selection-and-shrinkage)
 - `SHRINK_K`, `SHRINK_BY_DIVISION`, `SHRINK_PER_STAT` -- shrinkage of per-fighter rates toward league priors (`ml/shrinkage.py`); on with k = 6 by division. How to change it and what was tested: [decisions.md](decisions.md#feature-selection-and-shrinkage)
 - `LEAGUE_DEF` -- frozen league defence averages for the `opp_adj_*` features (see above)

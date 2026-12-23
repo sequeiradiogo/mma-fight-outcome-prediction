@@ -27,7 +27,6 @@ sys.path.insert(0, str(ROOT_DIR))
 from config import (
     CSV_V1_WITH_ELO,
     DB_V1_PATH,
-    META_COLS,
     MODEL_V1_ENSEMBLE_PATH,
     MODEL_V1_LGBM_FEATURES,
     MODEL_V1_LGBM_PATH,
