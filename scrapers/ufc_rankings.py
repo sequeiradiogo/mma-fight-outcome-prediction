@@ -221,8 +221,3 @@ def refresh_rankings(db_path: Path = DB_PATH) -> bool:
                 shutil.rmtree(csv_path.parent, ignore_errors=True)
         except Exception:
             pass
-
-
-def ensure_rankings_table(conn: sqlite3.Connection) -> None:
-    """Create the rankings table if it doesn't exist. Safe to call repeatedly."""
-    conn.execute(_CREATE_SQL)
