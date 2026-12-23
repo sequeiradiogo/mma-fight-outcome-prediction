@@ -10,7 +10,8 @@ rolling.py is not needed.  After running this, continue with the v1 CSV
 enrichment scripts, ml/ML_data_preparation_v1.py, and ml/train_v1_models.py.
 
 Usage:
-    python db/ingest_mdabbert.py --csv raw_data/ufc-master.csv
+    python db/ingest_mdabbert.py                      # raw_data/ufc-master.csv -> db/ufc_v2.db
+    python db/ingest_mdabbert.py --csv X --db Y
 """
 
 import argparse
@@ -26,14 +27,8 @@ sys.path.insert(0, str(ROOT_DIR))
 
 from ml.pre_ufc import MODEL_FEATURES as PRE_UFC_FEATURES  # noqa: E402
 
-try:
-    from config import DB_PATH
-    from logger import get_logger
-except ImportError:
-    DB_PATH = Path(__file__).resolve().parent / "ufc_v2.db"
-    import logging
-    def get_logger(name: str):
-        return logging.getLogger(name)
+from config import CSV_MASTER, DB_UFCSTATS_PATH, DB_V1_PATH  # noqa: E402
+from utils.logger import get_logger  # noqa: E402
 
 log = get_logger(__name__)
 
@@ -71,7 +66,11 @@ def _method(finish: str) -> str | None:
 # ── Main ingestion ────────────────────────────────────────────────────────────
 
 def ingest(csv_path: Path, db_path: Path) -> None:
-    log.info("Loading %s…", csv_path)
+    # Every table is replaced: pointed at the UFCStats DB this would wipe the raw data.
+    if Path(db_path).resolve() == DB_UFCSTATS_PATH.resolve():
+        raise ValueError(f"refusing to overwrite the UFCStats DB ({db_path}); the target is {DB_V1_PATH.name}")
+
+    log.info("Loading %s...", csv_path)
     df = pd.read_csv(csv_path, low_memory=False)
     df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.strftime("%Y-%m-%d")
     log.info("CSV loaded: %d rows x %d columns.", *df.shape)
@@ -293,12 +292,12 @@ def main() -> None:
         description="Ingest mdabbert-format UFC CSV into the project database.",
     )
     parser.add_argument(
-        "--csv", type=Path, required=True,
-        help="Path to mdabbert-format CSV (e.g. raw_data/ufc-master.csv)",
+        "--csv", type=Path, default=CSV_MASTER,
+        help=f"Path to mdabbert-format CSV (default: {CSV_MASTER})",
     )
     parser.add_argument(
-        "--db", type=Path, default=DB_PATH,
-        help=f"Output SQLite database path (default: {DB_PATH})",
+        "--db", type=Path, default=DB_V1_PATH,
+        help=f"Output SQLite database path (default: {DB_V1_PATH})",
     )
     args = parser.parse_args()
     ingest(args.csv, args.db)

@@ -1,7 +1,7 @@
 """
 rolling.py — Compute pre-fight rolling statistics and upsert into the database.
 
-Reads from and writes to the main UFC SQLite database (ufc_v2.db).
+Reads from and writes to the UFCStats DB (config.DB_PATH = db/ufc_ufcstats.db).
 Every stat is shifted so a fighter's row for fight N only contains data
 from fights 1 … N-1 — no future leakage.
 
