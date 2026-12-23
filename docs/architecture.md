@@ -2,6 +2,8 @@
 
 Reference detail, moved out of `CLAUDE.md` (2026-12) so it is only read when needed. The rules that must not be broken are in [`CLAUDE.md`](../CLAUDE.md); why things are the way they are, and what was tested, is in [`decisions.md`](decisions.md). Current accuracy figures: `metrics/`, `predictions/SUMMARY.md` and the README.
 
+This file says **how** things work, `decisions.md` says **why** and what was tested. Keep each fact in one of the two and link to it from the other.
+
 ## Pipeline overview
 
 The v1 pipeline (mdabbert career-average DB) is the active, only prediction pipeline. An earlier v2 pipeline (UFCStats rolling-stats DB, its own model set under `models/`) was reference-only and has been removed.
@@ -14,7 +16,7 @@ The CSV enrichment step runs four scripts in order:
 3. `scripts/rebuild_career_stats.py` -- overwrites the career-stat columns (`wins`, `losses`, streaks, `win_by_*`, `total_rounds_fought`, `total_title_bouts`, `avg_SIG_STR_pct`, `avg_TD_pct`, `avg_SIG_STR_landed`, `avg_TD_landed`, `avg_SUB_ATT`, `age`), the trajectory slopes, recent form, KO/sub/dec win rates and height/reach/stance with the live-inference functions (`predict.compute_live_career_stats` / `compute_recent_form` / `compute_finish_rates_single`, `before_date=<fight date>`) -- pre-fight only, identical to inference by construction. The Kaggle-sourced values leaked the current fight (see "Rules in detail" in decisions.md)
 4. `scripts/add_computed_features_to_csv.py` -- adds ELO, Glicko-2, SOS, inactivity, KO vulnerability, EWMA / round-1 / opponent-adjusted stats, pre-UFC career / MMA-wide rating (`ml/pre_ufc.py`, from the `raw_data/espn_*.csv` files), style matchup, stance features, division one-hots. It no longer computes slopes / recent form / finish rates: it read `ufc_v2.db`, which is rebuilt from this CSV only *after* it runs, so those lagged one pipeline run
 
-After enrichment, `db/ingest_mdabbert.py` ingests everything into `ufc_v2.db`. `ML_data_preparation_v1.py` then reads the DB and builds the feature CSV as a pure diff-builder (no computation -- all features are pre-stored in the CSV/DB).
+After enrichment, `db/ingest_mdabbert.py` ingests everything into `ufc_v2.db`. `ML_data_preparation_v1.py` then reads the DB and builds the feature CSV (see "v1 Feature dataset" below).
 
 ## Automation (GitHub Actions)
 
@@ -46,11 +48,11 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 
 `DB_PATH` in `config.py` points to `DB_UFCSTATS_PATH` (UFCStats). `DB_V1_PATH` points to `ufc_v2.db` (mdabbert).
 
-**Important**: The mdabbert DB (`ufc_v2.db`) does not auto-update from the scraper on every event -- `monthly-refresh.yml` runs the full chain once a month, but there's no per-event trigger. To update sooner: (1) run `scripts/scrape_history.py` to update UFCStats DB, (2) run the four CSV enrichment scripts, (3) run `db/ingest_mdabbert.py`, (4) run `ml/ML_data_preparation_v1.py`. `scripts/refresh_data.py --auto` automates steps 1-2 (scrape + rankings) but the CSV enrichment / ingest / feature-rebuild steps still need to be run separately, same as `monthly-refresh.yml` does.
+**Important**: the mdabbert DB (`ufc_v2.db`) isn't updated per event -- `monthly-refresh.yml` runs the full chain once a month. To update it sooner, trigger that workflow by hand, or run the same steps locally: `scripts/refresh_data.py --auto`, `backfill_rounds.py`, `backfill_reversals.py`, `db/rolling.py`, then `dvc repro`. An eval-only retrain doesn't change live predictions: they load `models_v1_prod/` (`--prod`). `scripts/sync_v1_from_v2.py` is an older way to rebuild `ufc_v2.db`; the pipeline doesn't use it (see decisions.md).
 
 ### UFCStats DB schema (`db/ufc_ufcstats.db`)
 
-Three tables:
+Main tables:
 
 - **`fighters`** -- one row per fighter: `fighter_id` (hex from UFCStats URL), `name`, `height`, `reach`, `stance`, `dob`
 - **`fights`** -- one row per fight: `fight_id`, `event_id`, `date`, `division`, `r_fighter_id`, `b_fighter_id`, `winner_id`, `method`, `title_fight`, `odds_red`, `odds_blue`
@@ -58,7 +60,7 @@ Three tables:
 
 - **`fight_stats_rounds`** -- two rows per fight per round (one per corner): same columns as `fight_stats` per-fight counts but scoped to one round. Populated by `scripts/backfill_rounds.py` (historical backfill) and by the scraper going forward. Primary key `(fight_id, fighter_id, round)`. Round 0 is a sentinel row used by the backfill to mark fights where UFCStats had no round data. Used by `add_computed_features_to_csv.py` to compute R1 rolling features (`ewma_ctrl_r1`, `ewma_splm_r1`, `ewma_reversals_r1`).
 
-Fighter IDs are hex strings from UFCStats.com URLs (e.g. `c2299ec916bc7c56`). Red/Blue corners are read from the fight detail page `div.b-fight-details__person` divs (first = Red, second = Blue) -- NOT from the event listing order which puts the winner first.
+Fighter IDs are hex strings from UFCStats.com URLs (e.g. `c2299ec916bc7c56`). Red/Blue corners are read from the fight detail page's `div.b-fight-details__person` divs (first = Red, second = Blue), not from the event listing.
 
 ### mdabbert DB schema (`db/ufc_v2.db`)
 
@@ -86,40 +88,46 @@ Replays all historical fights chronologically to produce pre-fight ratings. Two 
 
 **ELO** (original):
 - **Global** (current): `build_elo_features()` uses `_replay_fights()` which keys ratings by `fighter_id` only -- a single universal rating per fighter across all divisions. This fixes cold-start for division movers (fighters who move weight class no longer reset to 1400).
-- Per-division variant still exists as `_replay_fights_by_division()` and `get_current_ratings_by_division()` -- used only in `predict.py` for inference on the mdabbert DB.
+- A per-division variant still exists (`_replay_fights_by_division()`, `get_current_ratings_by_division()`), used only by `api.py` to display a fighter's ELO. Training and predictions use the global one.
 - K-factor is `K_FACTOR_PROVISIONAL=90` for fighters with <=3 fights, then `K_FACTOR_NORMAL=32`. Starting ELO is 1400 (config).
 
 **Glicko-2** (issue #40, additive alongside ELO):
 - Keyed per (fighter, division); replayed over the UFCStats fight history (see "Rules in detail" in decisions.md)
 - Tracks rating `r`, deviation `rd`, and volatility `sigma` per fighter
 - Fights grouped into calendar-quarter rating periods; fighters with no bouts get RD inflated (inactivity decay)
-- Produces `glicko_diff` (rating gap) and `glicko_rd_diff` (uncertainty gap) features
+- Produces `glicko_diff` (rating gap) and `glicko_rd_diff` (uncertainty gap): computed and stored, but no model uses them (`EXCLUDED_FEATURES`)
 - Public API: `build_glicko_features(conn)`, `get_current_glicko_by_division(conn, as_of=None)` -> `dict[(fighter_id, div), (r, rd, sigma)]`
 - Constants: `GLICKO_START_R=1500`, `GLICKO_START_RD=350`, `GLICKO_START_SIGMA=0.06`, `GLICKO_TAU=0.5`
 
 ## v1 Feature dataset (`ml/ML_data_preparation_v1.py`)
 
-Pure diff-builder: reads pre-computed feature columns from the mdabbert DB and converts them to `red - blue` diff columns. No computation is done here -- all features are pre-stored in `ufc-master.csv` via the three enrichment scripts and ingested into the DB by `db/ingest_mdabbert.py`.
+Reads the per-fighter values from the mdabbert DB and turns them into `red - blue` columns. Anything that needs fight history (ratings, form, EWMA, opponent adjustments, ...) is computed earlier, by the four enrichment scripts, stored in `ufc-master.csv` and ingested by `db/ingest_mdabbert.py`. Computed here, from those stored values only:
+- shrinkage of the per-fighter rates (`ml/shrinkage.py`; see decisions.md)
+- combinations: `td_offense_matchup` (each fighter's takedowns per 15 min x the share the opponent's defence lets through, Red - Blue), `age_ratio_diff` (`log(r_age / b_age)`), `age_x_layoff_diff` (age x days since the last fight), `ufc_experience_diff`, `reach_ratio_diff` and the per-division normalised reach / splm
+- the finish-type model's `_sum` / `_absdiff` columns and `five_rounds`
 
-Pre-computed features (stored in CSV/DB, diffed at build time):
+The win models use 76 of these columns: the ones in `config.EXCLUDED_FEATURES` are built and stored but dropped at training and inference time.
+
+Stored features (in the CSV/DB, turned into differences here):
 - **Base stats from mdabbert**: `avg_sig_str_pct`, `avg_td_pct`, `splm`, `td_avg`, `avg_sub_att`, finish rates, wins, losses, streaks, `weightclass_rank`
 - **Defensive stats** (from `add_defensive_stats_to_csv.py`): `sapm`, `str_def`, `td_def`, `head_acc`, `body_acc`, `leg_acc`, `head_def`, `body_def`, `dist_def`, `ground_def`
 - **ELO** (global, from `add_computed_features_to_csv.py`): `elo_diff`
 - **Glicko-2** (from `add_computed_features_to_csv.py`): `glicko_diff`, `glicko_rd_diff`
-- **Recent form** (from `add_computed_features_to_csv.py`): `recent_win_rate_diff`, `recent_finish_rate_diff`
+- **Recent form** (from `rebuild_career_stats.py`): `recent_win_rate_diff`, `recent_finish_rate_diff` -- last `RECENT_FORM_WINDOW` (3) fights
 - **SOS** (from `add_computed_features_to_csv.py`): `sos_diff`
-- **Finish rates** (from `add_computed_features_to_csv.py`): `ko_rate_diff`, `sub_rate_diff`, `dec_rate_diff`
+- **Finish rates** (from `rebuild_career_stats.py`): `ko_rate_diff`, `sub_rate_diff`, `dec_rate_diff`
 - **Inactivity** (from `add_computed_features_to_csv.py`): `days_since_last_diff`
 - **KO vulnerability** (from `add_computed_features_to_csv.py`): `ko_vuln_diff` -- cumulative KO/TKO losses (all history)
-- **Knockdowns received** (from `add_computed_features_to_csv.py`): `kd_received_diff` -- cumulative knockdowns received; computed from UFCStats DB (has per-fight `kd`), mapped back to mdabbert IDs via MD5
-- **Trajectory slopes** (from `add_computed_features_to_csv.py`): `str_acc_slope_diff`, `splm_slope_diff`, `td_acc_slope_diff`
+- **Knockdowns received** (from `add_computed_features_to_csv.py`): `kd_received_diff` -- cumulative knockdowns received; computed from the UFCStats DB (has per-fight `kd`)
+- **Trajectory slopes** (from `rebuild_career_stats.py`): `str_acc_slope_diff`, `splm_slope_diff`, `td_acc_slope_diff`
+- **EWMA, recent fights weigh more** (from `add_computed_features_to_csv.py`, span `EWMA_SPAN` = 5 fights): accuracies `ewma_str_acc`, `ewma_td_acc`, `ewma_head_acc`, `ewma_body_acc`, `ewma_dist_acc`; rates `ewma_splm`, `ewma_td_avg`, `ewma_sapm`, `ewma_clinch_per`, `ewma_sub_att`, `ewma_kd_received`. `str_acc_var` is the standard deviation of striking accuracy over the last 5 fights (all as `_diff`)
 - **Weightclass rank** (from `add_rankings_to_csv.py`): `weightclass_rank_diff` -- unranked fighters encoded as 16
 - **Style matchup** (fight-level, from `add_computed_features_to_csv.py`): `grapple_ratio_diff`, `striker_vs_wrestler`, `wrestler_vs_striker`
 - **Stance** (fight-level, from `add_computed_features_to_csv.py`): `southpaw_adv_diff`, `both_southpaw`
 - **Division** (fight-level, from `add_computed_features_to_csv.py`): 12 `div_*` one-hot columns
 - **Opponent-adjusted stats** (from `add_computed_features_to_csv.py`): `opp_adj_splm_diff`, `opp_adj_td_avg_diff`, `opp_adj_head_acc_diff`, `opp_adj_body_acc_diff`, `opp_adj_dist_acc_diff` -- output stats adjusted for opponent defense quality. The league defence averages they divide by are frozen in `config.LEAGUE_DEF` and shared with `predict.compute_opp_adjusted_stats` (until 2026-11 training averaged the whole DB and live the as_of-truncated DB, ~0.1% off -- `opp_adj_dist_acc_diff` matched only 93.5% in `check_live_parity.py`)
 - **Opponent-adjusted defence** (`ml/opp_adjusted_defense.py`, written by `add_computed_features_to_csv.py`): `adj_str_def_diff` -- per prior fight, strikes absorbed per minute minus that opponent's pre-fight strikes landed per minute; `adj_acc_def_diff` -- the opponent's accuracy against the fighter minus the opponent's pre-fight accuracy. Minutes-weighted mean over prior fights, shrunk toward 0 (opponent rates shrunk toward frozen league constants `LEAGUE_SLPM`/`LEAGUE_STR_ACC`); negative = absorbs less than opponents usually land. The `opp_adj_*` features only adjust offence and their career-average x average-opponent formula couldn't be matched per fight. Live, `predict.py` calls `current_adj_defense(before_date=as_of)` on the same module, so training and inference share one code path (`tests/test_opp_adjusted_defense.py`)
-- **Opponent-adjusted landing ratio** (`ml/adj_performance.py`, written by `add_computed_features_to_csv.py`, issue #68): `adj_sig_land_ratio_diff`. Per prior fight, the fighter's share of the significant strikes both fighters landed, as a robust z-score against what *that* opponent's earlier opponents achieved against him (decayed mean / mean absolute deviation, half-life 1.5 years, shrunk toward frozen division priors with `n_eff / (n_eff + 4)`, Kish n_eff, clipped to +/-7); the fighter's value is the decayed mean of those z-scores, shrunk toward 0 (2 effective fights). Adapted from mma-ai.net's "Adjusted Performance". Live, `predict.py` calls `current_adj_land_ratio(before_date=as_of)` on the same module (`tests/test_adj_performance.py`). Over 7 forecast origins not used to choose it, hold-out log-loss -0.0025 (6/7 origins, 16/21 seeds; 11 of 14 origins overall), ECE 6.1 -> 5.8pp; strong for hold-outs starting 2024-04 or later (data truncated 0-24 months back: -0.003 to -0.013), about neutral for those starting 2023-02..2024-01 (27-39 months back: -0.0015 to +0.0065; the 4 recent unseen origins -0.0055, the 3 older ones +0.0016). On fights with odds the gap to the closing line went 0.0230 -> 0.0206 over the 7 unseen origins (0.020 -> 0.015 on the 4 recent ones); the gain is larger for fighters with few UFC fights. The other 11 AdjPerf stats (accuracies, defences, round-1 strikes, reversals, SLpM, TD) were rejected: the accuracies duplicate the `ewma_*` features (|r| 0.68-0.87), ground defence / reversals had no signal, and together they destabilised RF / LightGBM (+0.025 log-loss each at one origin). Without the opponent adjustment the plain decayed ratios were much weaker (three ratios: -0.0025 unadjusted vs -0.0096 adjusted at the exploration origins). Also tested on top of it and not adopted (2026-11, 7 origins x 3 seeds): the 5 "what opponents did to the fighter" features (+0.0003) or the 2 that passed the screen (-0.0002, 3/7), and dropping the old `opp_adj_*` (+0.0008) or replacing them with per-fight AdjPerf versions (+0.0007)
+- **Opponent-adjusted landing ratio** (`ml/adj_performance.py`, written by `add_computed_features_to_csv.py`, issue #68): `adj_sig_land_ratio_diff`. Per prior fight, the fighter's share of the significant strikes both fighters landed, as a robust z-score against what *that* opponent's earlier opponents achieved against him (decayed mean / mean absolute deviation, half-life 1.5 years, shrunk toward frozen division priors with `n_eff / (n_eff + 4)`, Kish n_eff, clipped to +/-7); the fighter's value is the decayed mean of those z-scores, shrunk toward 0 (2 effective fights). Adapted from mma-ai.net's "Adjusted Performance". Live, `predict.py` calls `current_adj_land_ratio(before_date=as_of)` on the same module (`tests/test_adj_performance.py`). Results and the rejected variants: "Opponent-adjusted landing ratio" in decisions.md
 - **Group E -- Reversals** (from `add_computed_features_to_csv.py`): `career_reversals_diff` -- cumulative reversals scored (all history); `ewma_reversals_diff` -- EWMA reversals per 15 min. Requires `backfill_reversals.py` to have been run; zero-filled until then.
 - **Group F -- Round 1 stats** (from `add_computed_features_to_csv.py`): `ewma_ctrl_r1_diff`, `ewma_splm_r1_diff`, `ewma_reversals_r1_diff` -- EWMA of control time, striking output, and reversals in round 1 specifically. Requires `backfill_rounds.py` to have been run; zero-filled until then.
 - **Pre-UFC career and MMA-wide rating** (`ml/pre_ufc.py`, written by `add_computed_features_to_csv.py`, live via `predict.py` -> `current_model_features`; same function `prefight_model_features` for both): from ESPN's records of every UFC fighter's bouts outside the UFC (regional promotions, DWCS) plus their regional opponents' own dated histories. Used: `mma_elo_diff` -- ELO replayed over all ~63k known pro bouts (UFC + DWCS + regional, ~29k fighters, most of whom never reach the UFC; they are rating nodes, not training rows) with the K of non-UFC bouts x0.25 (full K inflated unbeaten regional records); `ext_fights_diff`, `ext_win_rate_diff`, `ext_finish_rate_diff` -- non-UFC record, rates shrunk toward frozen priors; `ext_opp_elo_diff` -- mean pre-bout rating of the non-UFC opponents (the competition-level adjustment, instead of hand-weighting promotions); `pro_years_diff`. Every `ext_*` value fades toward its no-history value as UFC fights accumulate (`x * 2 / (2 + n_ufc_fights)`): raw, the regional record helped low-experience fights and hurt veterans. 8 more are computed and stored but excluded (see `EXCLUDED_FEATURES`). Debut fights are still neither trained on nor predicted -- adding them to the training slices made the non-debut predictions worse (2026-11, 9 seeds)
@@ -128,7 +136,7 @@ Pre-computed features (stored in CSV/DB, diffed at build time):
 
 ## v1 Models
 
-All v1 models are saved to `models_v1/` as `.joblib` files, gitignored and versioned with DVC in the private R2 bucket (see "Data storage" above). These are the **active prediction models**, used for backtesting and hyperparameter tuning.
+All v1 models are saved to `models_v1/` as `.joblib` files, gitignored and versioned with DVC in the private R2 bucket (see "Data storage" above). This is the **eval tier**, for backtesting and tuning; live predictions load `models_v1_prod/` (below).
 
 | Model | Artifacts | Notes |
 |-------|-----------|-------|
@@ -136,13 +144,13 @@ All v1 models are saved to `models_v1/` as `.joblib` files, gitignored and versi
 | Logistic Regression | `logistic_regression.joblib`, `lr_scaler.joblib`, `lr_features.joblib` | Platt-calibrated |
 | Random Forest | `random_forest.joblib`, `rf_features.joblib` | Default params in `config.RF_PARAMS` |
 | LightGBM | `lightgbm.joblib`, `lgbm_features.joblib` | Default params in `config.LGBM_PARAMS` |
-| MLP | `mlp.joblib`, `mlp_scaler.joblib`, `mlp_features.joblib` | PyTorch MLP (`ml/pytorch_mlp.py`); its ensemble weight swings the most between retrains (84% -> 24% across 2026-10 runs) |
+| MLP | `mlp.joblib`, `mlp_scaler.joblib`, `mlp_features.joblib` | PyTorch MLP (`ml/pytorch_mlp.py`), isotonic-calibrated |
 | Stacking | `stacking.joblib` | Meta-model over base model predictions; trained separately via `--model stacking`, not part of the default "train all" run. Selectable in `predict.py`/`api.py` (`--model stacking`; always the eval tier's artifact, since there is no prod one) but not in `predict_event.py`, which only supports `xgb`/`lr`/`rf`/`lgbm`/`ensemble`. Base models are stored as file names next to `stacking.joblib` (they were absolute paths) |
-| Ensemble | `ensemble.joblib` | Calibrated soft-vote: plain mean of the 5 calibrated models, no temperature (since issue #73, 2026-11; until then Optuna weights + a temperature fit on the test split's first half) -- **this is the model actually used for predictions** |
+| Ensemble | `ensemble.joblib` | Calibrated soft-vote: plain mean of the 5 calibrated models, no temperature (issue #73) -- **this is the model actually used for predictions** |
 
 **Production tier (`models_v1_prod/`)**: A second, parallel set of the same model artifacts, trained on **100% of the data** (no train/test split) via `train_v1_models.py --prod`. This is what `predict.py` and `predict_event.py` actually load for live predictions -- the `models_v1/` eval tier exists solely for honest backtesting/tuning, since a model trained on all data can't be honestly evaluated on a held-out set. The prod ensemble borrows its per-model weights and final temperature from the eval ensemble (equal and 1.0 since issue #73) and its calibrators are fit on eval-model predictions on the last 20% of data. `predict.py`/`predict_event.py` auto-select `models_v1_prod/` when it exists and is non-empty, falling back to `models_v1/` otherwise.
 
-**Finish-type model**: `ml/finish_type_model.py` trains a separate 3-class classifier (Decision/KO-TKO/Submission) on the same v1 feature CSV, used as a soft signal in `predict.py`'s "Finish:" output. Since issue #30 (2026-11) it uses corner-invariant features only (`config.FINISH_ONLY_FEATURES`): for 18 stats (`FINISH_INV_STATS`) the sum and the absolute difference of the two fighters' shrunk pre-fight values (two KO artists and two decision fighters both have a ~0 corner diff), plus division one-hots, `title_fight` and `five_rounds`, in a small XGBoost (`FINISH_XGB_PARAMS`: depth 2, 150 trees). The old model (400 trees, every corner-diff column) had worse test log-loss than division + title + rounds alone at 8 of 8 forecast origins; the new one beat that context-only model by 0.028 over 5 exploration origins (5/5) and 0.033 over 3 unseen ones (3/3), 5 seeds each (test log-loss ~0.976 vs 1.007 context-only and 1.031 class frequencies). Its probabilities are calibrated by class, but Submission is almost never the most likely class (argmax recall ~1%), so judge it on log-loss, not recall. The win models drop these columns (`train_v1_models.preprocess`); `predict.build_feature_vector` builds them live from the same per-corner sources as the `_diff` features (`check_live_parity.py` reports them as finish-only). `five_rounds` is `fights.no_of_rounds == 5` in training; live it is "title fight or main event" (`predict_event.five_rounds`: the first bout on the scraped card), `--five-rounds` on the CLI, `five_rounds` in the API. Until 2026-11 the scraper pipeline stored `no_of_rounds` from the title flag alone, so every non-title main event from 2026-04 on was 3 rounds (23 rows repaired by card position in `ufc-master.csv`); `scrapers/ufcstats._scheduled_rounds()` now reads the fight page's "Time format". It is a standalone script, not part of `train_v1_models.py`'s "train all" run -- `monthly-refresh.yml` runs it explicitly (`python ml/finish_type_model.py` for the eval tier, `--prod` for the production tier) alongside `train_v1_models.py`. Saves `finish_type.joblib`/`finish_type_features.joblib` to `models_v1/` or `models_v1_prod/` respectively; `predict.py` loads it from whichever tier directory it resolved (`.exists()`-gated, fails soft if missing).
+**Finish-type model**: `ml/finish_type_model.py` trains a separate 3-class classifier (Decision/KO-TKO/Submission) on the same v1 feature CSV, used as a soft signal in `predict.py`'s "Finish:" output. Since issue #30 (2026-11) it uses corner-invariant features only (`config.FINISH_ONLY_FEATURES`): for 18 stats (`FINISH_INV_STATS`) the sum and the absolute difference of the two fighters' shrunk pre-fight values (two KO artists and two decision fighters both have a ~0 corner diff), plus division one-hots, `title_fight` and `five_rounds`, in a small XGBoost (`FINISH_XGB_PARAMS`: depth 2, 150 trees). Results: "Finish-type model" in decisions.md. The win models drop these columns (`train_v1_models.preprocess`); `predict.build_feature_vector` builds them live from the same per-corner sources as the `_diff` features (`check_live_parity.py` reports them as finish-only). `five_rounds` is `fights.no_of_rounds == 5` in training; live it is "title fight or main event" (`predict_event.five_rounds`: the first bout on the scraped card), `--five-rounds` on the CLI, `five_rounds` in the API. `scrapers/ufcstats._scheduled_rounds()` reads it from the fight page's "Time format". It is a standalone script, not part of `train_v1_models.py`'s "train all" run -- `monthly-refresh.yml` runs it explicitly (`python ml/finish_type_model.py` for the eval tier, `--prod` for the production tier) alongside `train_v1_models.py`. Saves `finish_type.joblib`/`finish_type_features.joblib` to `models_v1/` or `models_v1_prod/` respectively; `predict.py` loads it from whichever tier directory it resolved (`.exists()`-gated, fails soft if missing).
 
 ## Prediction (`predict.py` and `api.py`)
 
@@ -151,8 +159,8 @@ All v1 models are saved to `models_v1/` as `.joblib` files, gitignored and versi
 Career stats are **not** read from a stale mdabbert snapshot row -- they're recomputed live from the UFCStats DB at prediction time, closing the "one-fight-behind" staleness gap the mdabbert DB otherwise has for a fighter's most recent bout:
 
 1. Resolve fighter names (fuzzy LIKE search against `fighters` table)
-2. Recompute career-aggregate stats live from the UFCStats DB (`total_rounds_fought`, `longest_win_streak`, `win_by_dec_split`/`win_by_dec_unanimous` as exclusive buckets matching training, etc.) via `compute_live_career_stats()`. This also reconstructs each fighter's total career minutes fought (needed for `splm`/`sapm`/`td_avg`) by taking the most recent fight's `total_fight_time` (cumulative time *before* that fight) and adding that fight's own duration (`match_time_sec + (finish_round-1)*300`, same formula as `rolling.py`) -- it must NOT re-sum `total_fight_time` across rows, since each value is already a running total (see the `total_fight_time` rule in decisions.md). It also pulls static `height`/`reach` from the `fighters` table so `height_diff`/`reach_diff` aren't silently zero.
-3. Compute current ELO and Glicko-2 by replaying fight history from the UFCStats DB (`get_current_ratings_by_division`, `get_current_glicko_by_division`) -- both rating systems live in the UFCStats DB now, independent of the training-time computation frozen in `ufc-master.csv`
+2. Recompute career-aggregate stats live from the UFCStats DB (`total_rounds_fought`, `longest_win_streak`, `win_by_dec_split`/`win_by_dec_unanimous` as exclusive buckets matching training, etc.) via `compute_live_career_stats()`. Career minutes (for `splm`/`sapm`/`td_avg`) are the latest fight's `total_fight_time` plus that fight's own duration, never a sum of `total_fight_time` (see its rule in decisions.md). It also pulls static `height`/`reach` from the `fighters` table so `height_diff`/`reach_diff` aren't silently zero.
+3. Compute current ELO and Glicko-2 by replaying fight history from the UFCStats DB (`compute_current_elo` = `get_current_ratings`, global; `get_current_glicko_by_division`), independent of the training-time ratings frozen in `ufc-master.csv`
 4. Compute recent form
 5. `sapm`/`str_def`/`td_def` and the zone accuracies/defences (`head/body/leg/dist_acc`, `head/body/dist/ground_def`) also come from `compute_live_career_stats()`, over every fight to date (the stored `fight_stats` row for the latest fight is the snapshot *before* it -- reading it lagged one fight behind training)
    - opponent-adjusted offence (`compute_opp_adjusted_stats`) and defence (`ml/opp_adjusted_defense.current_adj_defense`, as of `as_of`)
@@ -160,9 +168,9 @@ Career stats are **not** read from a stale mdabbert snapshot row -- they're reco
    - `compute_prediction(as_of=...)`: age, layoff, career stats and rankings are taken as of that date; `predict_event.py` passes the event date (a Friday run otherwise came out one day short on `days_since_last`). Both DB connections are also restricted to fights before as_of (`_restrict_to_before()`: TEMP views shadowing `fights`/`fight_stats`/`fight_stats_rounds`), because ELO, SOS, KO vulnerability, EWMA, round-1 and opponent-adjusted offence replay whole tables -- re-predicting a past event used to leak its result into them. `api.py`'s `/card` passes `event_date` the same way
 7. Build the feature vector via `build_feature_vector()` -- must match the feature names the model was trained on
 8. Ensemble only: take each base model's raw probability corner-symmetrised (`ml/calibration.symmetric_proba`), calibrate it, average with the stored weights, then apply the stored temperature (`ml/calibration.apply_temperature`; equal weights and T = 1 since issue #73, kept so older artifacts behave as trained)
-9. Optionally compute value bets via `odds.py` if American moneyline odds are supplied
+9. Optionally compute value bets via `utils/odds.py` if American moneyline odds are supplied
 
-**`build_feature_vector()`'s generic `<stat>_diff` handler falls back to `red_stats.get(<stat>, 0)`/`blue_stats.get(<stat>, 0)` for any feature not explicitly handled** -- a real, non-excluded, trained feature will silently compute as `0 - 0 = 0` for every prediction if the live-stats dict (`compute_live_career_stats()`'s return value) doesn't include that key, with no error or warning. This is how `height_diff`/`reach_diff` went dead (fixed 2026-07-24) and is the general failure mode to check for whenever a new feature is added to training but not to `compute_live_career_stats()`.
+**A feature missing from the live stats silently becomes 0** (`build_feature_vector()`'s generic `<stat>_diff` fallback): see "Live-inference feature parity" in decisions.md.
 
 No Contest fights (`winner_id IS NULL`) are excluded from win/loss/streak calculations but still count toward stat averages.
 
@@ -200,7 +208,7 @@ Single source of truth for all paths, constants, and hyperparameters. Always imp
 - `MODELS_V1_DIR` -- v1 eval-tier model artifacts directory (backtesting/tuning)
 - `MODELS_V1_PROD_DIR` -- v1 production-tier model artifacts directory (trained on 100% of data; what `predict.py`/`predict_event.py` actually load)
 - `CSV_V1_WITH_ELO` -- v1 feature CSV (`ml/ufc_ml_data_v1.csv`)
-- `XGB_PARAMS`, `LR_PARAMS`, `RF_PARAMS`, `LGBM_PARAMS` -- hyperparameters; do not re-tune without a solid reason
+- `XGB_PARAMS`, `LR_PARAMS`, `RF_PARAMS`, `LGBM_PARAMS`, `MLP_PARAMS`, `FINISH_XGB_PARAMS` -- hyperparameters; do not re-tune without a solid reason
 - `MIN_FIGHT_DATE` -- training data cutoff (currently `"2018-01-01"`; see issue #47)
 - `SAMPLE_WEIGHT_ALPHA` / `SAMPLE_WEIGHT_BETA` -- power-law decay weight: `exp(-alpha * delta^beta)`; `alpha=0.01, beta=1.5` in production (issue #54)
 - `EXCLUDE_STAT_KEYWORDS` -- columns excluded from the diff feature loop
@@ -209,7 +217,7 @@ Single source of truth for all paths, constants, and hyperparameters. Always imp
 - `LEAGUE_DEF` -- frozen league defence averages for the `opp_adj_*` features (see above)
 - `STARTING_ELO`, `GLICKO_START_R`, `GLICKO_START_RD`, `GLICKO_START_SIGMA`, `GLICKO_TAU` -- rating system constants
 - `DIVISIONS`, `FINISH_METHOD_MAP`, `TRAIN_TEST_SPLIT`
-- `NAME_ALIASES` -- maps alternate/historical fighter names (lowercase) to canonical UFCStats names. Covers Kaggle CSV typos, married name changes, nickname vs legal name, and transliteration differences. Keys must be lowercase; values must match the `fighters` table. Also duplicated locally in each enrichment script that needs it (`add_defensive_stats_to_csv.py`, `add_rankings_to_csv.py`, `append_new_fights.py`, etc.).
+- `NAME_ALIASES` -- maps alternate/historical fighter names (lowercase) to canonical UFCStats names. Covers Kaggle CSV typos, married name changes, nickname vs legal name, and transliteration differences. Keys must be lowercase; values must match the `fighters` table. `add_defensive_stats_to_csv.py` and `add_rankings_to_csv.py` still carry their own copies, which have drifted from this one.
 
 ## Encoding note (Windows)
 
@@ -228,7 +236,7 @@ python -m pytest tests/test_refresh.py::TestParseAmericanOdds -v
 python ml/train_v1_models.py                          # all models (xgb/lr/rf/lgbm/mlp/ensemble) -- eval tier, models_v1/
 python ml/train_v1_models.py --model xgb              # single model (choices: xgb, lr, rf, lgbm, mlp, ensemble, stacking)
 python ml/train_v1_models.py --tune --trials 100      # with Optuna tuning (base models)
-python ml/train_v1_models.py --model ensemble         # ensemble weights only (fast)
+python ml/train_v1_models.py --model ensemble         # ensemble only: per-model calibrators + plain mean (fast)
 python ml/train_v1_models.py --model stacking         # stacking meta-model (not included in the default "all" run)
 python ml/train_v1_models.py --prod                   # train production tier on 100% of data -- models_v1_prod/
 
@@ -243,8 +251,8 @@ python ml/ML_data_preparation_v1.py --min-date 2018-01-01
 # v1 CSV enrichment pipeline (run in order after scraping new fights)
 python scripts/add_defensive_stats_to_csv.py          # add sapm/str_def/td_def from UFCStats DB
 python scripts/add_rankings_to_csv.py                 # add R/B_match_weightclass_rank from rankings_history.csv
-python scripts/rebuild_career_stats.py                # career stats (wins, streaks, avg_*, splm, td_avg, age) pre-fight via predict.compute_live_career_stats
-python scripts/add_computed_features_to_csv.py        # add ELO, Glicko, form, SOS, slopes, style, division one-hots
+python scripts/rebuild_career_stats.py                # career stats (wins, streaks, avg_*, age), form, slopes, finish rates, pre-fight via predict.compute_live_career_stats
+python scripts/add_computed_features_to_csv.py        # add ELO, Glicko, SOS, EWMA, opponent-adjusted, pre-UFC, style, division one-hots
 
 # Build the UFCStats per-fight DB from scratch (runs overnight ~8-10 hours)
 python scripts/scrape_history.py --no-rolling
@@ -258,7 +266,7 @@ python scripts/backfill_reversals.py --limit 100    # test first 100 fights
 python scripts/backfill_rounds.py
 python scripts/backfill_rounds.py --limit 50        # test first 50 fights
 
-# Sync v1 career-average DB from UFCStats DB after each event (replaces manual CSV update)
+# Older way to rebuild ufc_v2.db straight from the UFCStats DB; not used by the pipeline, gave worse models (see decisions.md)
 python scripts/sync_v1_from_v2.py
 python scripts/sync_v1_from_v2.py --dry-run   # preview without writing
 
@@ -289,7 +297,8 @@ dvc metrics diff HEAD~1                              # vs the previous refresh
 dvc params diff                                      # config.py constants the stages track (dvc.yaml params)
 dvc exp run -S config.py:SHRINK_K=12                 # try a config change without touching the tracked data (dvc exp show)
 
-# Incremental data refresh (scrape + enrich + ingest + rebuild CSV in one step; used by monthly-refresh.yml)
+# Incremental data refresh (scrapes new fights + odds + rankings, appends raw rows to ufc-master.csv, re-ingests ufc_v2.db; used by
+# monthly-refresh.yml). Does NOT enrich or retrain: run backfill_rounds, backfill_reversals and rolling.py after it, then dvc repro
 python scripts/refresh_data.py --auto
 python scripts/refresh_data.py --auto --dry-run       # preview scrape, no writes
 

@@ -24,12 +24,12 @@ On the 338 hold-out fights with odds, the model gets 65.7% and the bookmaker fav
 ```
 UFCStats.com  -->  UFCStats DB (raw per-fight stats)
                        |
-              CSV enrichment pipeline
-              (ELO, Glicko-2, form, SOS, slopes, style)
+              CSV enrichment pipeline  <--  ESPN (pre-UFC records), UFC rankings
+              (ELO, form, EWMA, opponent-adjusted stats, pre-UFC career)
                        |
                mdabbert DB (career averages + pre-computed features)
                        |
-              v1 Feature CSV (69 diff features, Red - Blue)
+              v1 Feature CSV (76 win-model features, mostly Red - Blue)
                        |
     XGBoost / LR / RF / LightGBM / MLP  -->  Ensemble (66.8%)
                        |
@@ -116,14 +116,18 @@ Endpoints: `POST /predict`, `GET /fighters?q=`, `GET /` (health check). Full sch
 
 After each UFC event, sync the database and retrain:
 ```bash
-# 1. Scrape new fights into the UFCStats DB, then backfill round stats and rebuild rolling stats
+# 1. Scrape new fights into the UFCStats DB, then backfill round stats / reversals and rebuild rolling stats
 python scripts/refresh_data.py --auto
 python scripts/backfill_rounds.py
+python scripts/backfill_reversals.py
 python -c "from db.rolling import main; from config import DB_UFCSTATS_PATH; main(db_path=DB_UFCSTATS_PATH)"
 python scripts/check_db_health.py
 
-# 2. Get the latest rankings history (gitignored, versioned with DVC)
+# 2. Get the latest rankings history (gitignored, versioned with DVC) and refresh the pre-UFC records from ESPN
 dvc pull raw_data/rankings_history.csv
+python scripts/scrape_espn.py
+python scripts/scrape_espn_careers.py
+python scripts/scrape_espn_careers.py --opponents
 
 # 3. Enrich the v1 CSV (in this order)
 python scripts/add_defensive_stats_to_csv.py
@@ -176,9 +180,12 @@ ufc-predictor/
 │   ├── score_event.py            -- Score predictions against actual results + odds
 │   ├── build_feed.py             -- Build predictions/feed.json (public feed for match-analyzer)
 │   ├── refresh_data.py           -- Scrape new fights into the UFCStats DB
+│   ├── backfill_rounds.py / backfill_reversals.py  -- Per-round stats and reversals of new fights
+│   ├── scrape_espn.py / scrape_espn_careers.py     -- Pre-UFC records (DWCS, regional) from ESPN
 │   ├── backtest_v1.py            -- Out-of-sample accuracy evaluation
 │   ├── check_db_health.py        -- Fail loudly on a DB that would corrupt live predictions
 │   ├── check_live_parity.py      -- Compare live-inference features with training rows
+│   ├── validate_prod_retrain.py  -- Out-of-sample gate for the production retrain
 │   ├── add_defensive_stats_to_csv.py
 │   ├── add_rankings_to_csv.py
 │   ├── rebuild_career_stats.py   -- Pre-fight career stats (same code path as inference)
@@ -191,6 +198,9 @@ ufc-predictor/
 │   ├── ELO_calculator.py         -- ELO + Glicko-2 rating engine
 │   ├── calibration.py            -- Corner-symmetric probabilities, ensemble temperature
 │   ├── opp_adjusted_defense.py   -- Opponent-adjusted striking defence
+│   ├── adj_performance.py        -- Opponent-adjusted share of strikes landed
+│   ├── pre_ufc.py                -- Pre-UFC career features and MMA-wide ELO
+│   ├── shrinkage.py              -- Pulls small-sample rates toward the division average
 │   └── pytorch_mlp.py            -- PyTorch MLP
 │
 ├── db/
@@ -199,6 +209,8 @@ ufc-predictor/
 │
 ├── scrapers/
 │   ├── ufcstats.py               -- Fight results + stats from ufcstats.com
+│   ├── espn.py                   -- Pre-UFC bouts from ESPN
+│   ├── ufc_rankings_web.py       -- Weekly UFC.com rankings snapshot
 │   └── bestfightodds.py          -- Closing moneyline odds
 │
 ├── dvc.yaml / dvc.lock           -- The monthly pipeline's stages and the hashes of every input/output
@@ -206,8 +218,9 @@ ufc-predictor/
 ├── models_v1/                    -- v1 eval-tier model artifacts (versioned with DVC)
 ├── models_v1_prod/               -- Production models (100% training data; versioned with DVC)
 ├── predictions/                  -- Weekly prediction outputs (MD + HTML)
-├── raw_data/ufc-master.csv       -- Source CSV (versioned with DVC; 2,330 fighters, 7,476 fights)
+├── raw_data/ufc-master.csv       -- Source CSV (versioned with DVC)
 │
+├── analytics/                    -- One-off studies (home advantage, moving up in weight)
 ├── docs/                         -- architecture.md (reference) and decisions.md (experiments, why)
 └── tests/                        -- Unit + integration tests
 ```
@@ -227,15 +240,17 @@ ufc-predictor/
 
 Eval-tier models (`models_v1/`), 847 fights, 2026-12-09 retrain. On a single backtest run the individual models land within about two points of each other, so no one of them is clearly better. The ensemble is used for predictions because it gives better-calibrated probabilities (lower hold-out log-loss), not higher accuracy. Live predictions load the production tier (`models_v1_prod/`), which is trained on 100% of the data and borrows the eval ensemble's weights and temperature (equal and 1.0 since 2026-11).
 
-Training data: post-2018 fights only (adversarial validation confirmed distribution shift pre-2018). Evaluated with `--from-year 2025` because the chronological 80/20 split falls around Feb 2025, which puts 2024 and earlier in the training window.
+Training data: post-2018 fights only (adversarial validation confirmed distribution shift pre-2018). Evaluated with `--from-year 2025` because the chronological 80/20 split falls in late April 2025, so 2024 and earlier are training data and Jan-Apr 2025 is used for calibration.
 
 ---
 
 ## Data
 
-- 2,330 fighters, 7,476 fights in `ufc-master.csv` (2010 - Sep 2026). The UFCStats DB has 8,911 fights back to 1994
-- 3,496 fights in the model dataset (2018+, debuts excluded; includes the 20% test split)
-- 69 engineered features per matchup for the win models. The finish-type model uses its own set of 91
+As of the 2026-12-09 refresh:
+
+- 2,350 fighters, 7,594 fights in `ufc-master.csv` (2010 - Dec 2026). The UFCStats DB has 9,029 fights back to 1994
+- 3,590 fights in the model dataset (2018+, debuts excluded; includes the 20% test split)
+- 76 features per matchup for the win models. The finish-type model uses its own set of 50
 
 The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/scrape_history.py` (takes 8-10 hours) or, with access to the bucket, `dvc pull`.
 
@@ -244,6 +259,8 @@ The pipeline is fully reproducible -- rebuild the DB from scratch with `scripts/
 - **[mdabbert](https://www.kaggle.com/mdabbert)** -- the career-aggregate UFC dataset (`ufc-master.csv`) that powers the v1 prediction pipeline. The feature engineering and enrichment pipeline in this repo builds directly on top of his dataset.
 - **[martj42](https://www.kaggle.com/datasets/martj42/ufc-rankings)** -- the UFC rankings dataset used to enrich fights with pre-fight weightclass rankings.
 - **[UFCStats.com](http://www.ufcstats.com/)** -- primary source for per-fight statistics, scraped to build the UFCStats DB.
+- **ESPN** -- fighters' bouts outside the UFC (DWCS and regional promotions), used for the pre-UFC features.
+- **[BestFightOdds](https://www.bestfightodds.com/)** -- closing odds, used to compare the model with the bookmaker favorite (not a model feature).
 
 ---
 
