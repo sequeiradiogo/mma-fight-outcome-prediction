@@ -54,7 +54,7 @@ The three scheduled workflows also support `workflow_dispatch` for manual runs. 
 |---|---|
 | `ufc_v2.db`, `DB_V1_PATH`, `_DB_MDABBERT`, "mdabbert DB", "v1 DB" | all the same file: the career-aggregate DB of the v1 pipeline |
 | `DB_PATH`, `DB_UFCSTATS_PATH` | both the UFCStats DB |
-| `conn_v2`, `*_fid_v2`, `_get_v2_defensive_stats` in `predict.py` | the **UFCStats** DB, not `ufc_v2.db` (there, `conn` is `ufc_v2.db`) |
+| `conn` / `conn_ufcstats` in `predict.py` | `conn` is `ufc_v2.db`, `conn_ufcstats` the UFCStats DB |
 | `total_fight_time` | UFCStats DB: seconds fought before the fight. `ufc_v2.db`: `wins + losses`, only used to detect debuts |
 | "V2" in `validate_prod_retrain.py` / `prod_v2_shadow.csv` | a candidate design of the prod tier (issue #76), unrelated to either DB |
 

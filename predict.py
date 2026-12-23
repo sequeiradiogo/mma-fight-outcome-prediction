@@ -77,7 +77,7 @@ log = get_logger(__name__)
 _EPS = 1e-6
 
 
-# ── v2 defensive stats lookup (for v1 inference) ─────────────────────────────
+# ── UFCStats defensive stats lookup ─────────────────────────────
 
 _DEFENSIVE_STAT_ZEROS = {
     "sapm": 0.0, "str_def": 0.0, "td_def": 0.0,
@@ -109,18 +109,18 @@ def _restrict_to_before(conn: sqlite3.Connection, as_of: str) -> None:
             conn.execute(f"CREATE TEMP VIEW {t} AS SELECT * FROM main.{t} WHERE fight_id IN ({keep})")
 
 
-def _get_v2_defensive_stats(
-    conn_v2: sqlite3.Connection, fighter_name: str, fighter_id: str | None = None
+def _get_ufcstats_defensive_stats(
+    conn_ufcstats: sqlite3.Connection, fighter_name: str, fighter_id: str | None = None
 ) -> dict:
     """
     Return the most recent pre-fight sapm/str_def/td_def/zone-accuracy/zone-defense
     for a fighter from the UFCStats DB, matched by *fighter_id* or exact name.
     Returns zeros on no match.
     """
-    fid = fighter_id or _resolve_ufcstats_id(conn_v2, fighter_name)
+    fid = fighter_id or _resolve_ufcstats_id(conn_ufcstats, fighter_name)
     if not fid:
         return dict(_DEFENSIVE_STAT_ZEROS)
-    stats = conn_v2.execute(
+    stats = conn_ufcstats.execute(
         """
         SELECT CAST(fs.sapm     AS REAL), CAST(fs.str_def  AS REAL), CAST(fs.td_def   AS REAL),
                CAST(fs.head_acc AS REAL), CAST(fs.body_acc AS REAL), CAST(fs.leg_acc  AS REAL),
@@ -148,7 +148,7 @@ _ZONE_KEYS = ("head_acc", "body_acc", "leg_acc", "dist_acc", "head_def", "body_d
 
 # ── Live career stat refresh from UFCStats DB ─────────────────────────────────
 
-def _ufcstats_name(conn_v2: sqlite3.Connection, *candidates: str | None) -> str | None:
+def _ufcstats_name(conn_ufcstats: sqlite3.Connection, *candidates: str | None) -> str | None:
     """
     Return the UFCStats fighters-table spelling of the first candidate that
     exists there (exact, NAME_ALIASES, then case-insensitive).
@@ -163,7 +163,7 @@ def _ufcstats_name(conn_v2: sqlite3.Connection, *candidates: str | None) -> str 
         for cand in (name, NAME_ALIASES.get(name.lower().strip())):
             if not cand:
                 continue
-            row = conn_v2.execute(
+            row = conn_ufcstats.execute(
                 "SELECT name FROM fighters WHERE name = ? COLLATE NOCASE LIMIT 1", (cand,)
             ).fetchone()
             if row:
@@ -172,7 +172,7 @@ def _ufcstats_name(conn_v2: sqlite3.Connection, *candidates: str | None) -> str 
 
 
 def _v1_fighter_for_ufcstats_id(
-    conn: sqlite3.Connection, conn_v2: sqlite3.Connection, ufcstats_id: str, name: str | None = None
+    conn: sqlite3.Connection, conn_ufcstats: sqlite3.Connection, ufcstats_id: str, name: str | None = None
 ) -> tuple[str, str, str]:
     """(ufc_v2.db fighter_id, display name, UFCStats name) for a known UFCStats fighter.
 
@@ -180,7 +180,7 @@ def _v1_fighter_for_ufcstats_id(
     fighter it doesn't have yet (UFCStats history, no ufc_v2.db row) falls back
     to his UFCStats ID and name instead of failing name resolution.
     """
-    row = conn_v2.execute("SELECT name FROM fighters WHERE fighter_id = ?", (ufcstats_id,)).fetchone()
+    row = conn_ufcstats.execute("SELECT name FROM fighters WHERE fighter_id = ?", (ufcstats_id,)).fetchone()
     if row is None:
         print(f"\n[ERROR]  No UFCStats fighter with id '{ufcstats_id}'.")
         sys.exit(1)
@@ -200,7 +200,7 @@ def _v1_fighter_for_ufcstats_id(
 
 
 def _resolve_ufcstats_id(
-    conn_v2: sqlite3.Connection, name: str, before_date: str | None = None
+    conn_ufcstats: sqlite3.Connection, name: str, before_date: str | None = None
 ) -> str | None:
     """Return the UFCStats hex fighter_id for an exact name match, or None.
 
@@ -209,10 +209,10 @@ def _resolve_ufcstats_id(
     fight's own date), else the one with the latest fight before it. Callers
     that already know the ID (predict_event.py) should pass it instead.
     """
-    ids = [r[0] for r in conn_v2.execute("SELECT fighter_id FROM fighters WHERE name = ?", (name,))]
+    ids = [r[0] for r in conn_ufcstats.execute("SELECT fighter_id FROM fighters WHERE name = ?", (name,))]
     if len(ids) <= 1:
         return ids[0] if ids else None
-    ranked = conn_v2.execute(
+    ranked = conn_ufcstats.execute(
         f"""
         SELECT fs.fighter_id,
                MAX(CASE WHEN f.date = ? THEN 1 ELSE 0 END)              AS fought_on,
@@ -234,7 +234,7 @@ def _resolve_ufcstats_id(
 
 
 def compute_live_career_stats(
-    conn_v2: sqlite3.Connection,
+    conn_ufcstats: sqlite3.Connection,
     fighter_name: str,
     trajectory_window: int = TRAJECTORY_WINDOW,
     before_date: str | None = None,
@@ -262,7 +262,7 @@ def compute_live_career_stats(
 
     Returns None if the fighter cannot be found in the UFCStats DB.
     """
-    fid = fighter_id or _resolve_ufcstats_id(conn_v2, fighter_name, before_date)
+    fid = fighter_id or _resolve_ufcstats_id(conn_ufcstats, fighter_name, before_date)
     if fid is None:
         return None
 
@@ -296,7 +296,7 @@ def compute_live_career_stats(
         WHERE (? IS NULL OR f.date < ?)
         ORDER BY f.date ASC, f.fight_id ASC
         """,
-        conn_v2,
+        conn_ufcstats,
         params=(fid, fid, before_date, before_date),
     )
     if df.empty:
@@ -447,7 +447,7 @@ def compute_live_career_stats(
     # reach_diff/age_ratio_diff silently default to 0 for every prediction
     # (build_feature_vector falls back to red_stats.get(...), which was never
     # populated).
-    phys_row = conn_v2.execute(
+    phys_row = conn_ufcstats.execute(
         "SELECT height, reach, dob, stance FROM fighters WHERE fighter_id = ?", (fid,)
     ).fetchone()
     height = float(phys_row[0]) if phys_row and phys_row[0] is not None else 0.0
@@ -1318,7 +1318,7 @@ def build_feature_vector(
         elif feat == "opp_adj_dist_acc_diff":
             row[feat] = _er.get("opp_adj_dist_acc", 0.0) - _eb.get("opp_adj_dist_acc", 0.0)
 
-        # ── v2 defensive metrics (extra_r/extra_b for v1; red_stats for v2) ──
+        # ── Defensive metrics (extra_r/extra_b, else red_stats/blue_stats) ───
         elif feat == "sapm_diff":
             r_val = _er["sapm"] if "sapm" in _er else float(pd.to_numeric(red_stats.get("sapm",    0), errors="coerce") or 0)
             b_val = _eb["sapm"] if "sapm" in _eb else float(pd.to_numeric(blue_stats.get("sapm",   0), errors="coerce") or 0)
@@ -1572,30 +1572,30 @@ def compute_prediction(
         print("   Run the database builder scripts first.")
         sys.exit(1)
 
-    # v2/mdabbert: fuzzy name resolution + fallback stats
+    # ufc_v2.db (mdabbert): fuzzy name resolution + fallback stats
     conn    = sqlite3.connect(str(db_path))
     # UFCStats: always-fresh career stats and fight-history features
-    conn_v2 = sqlite3.connect(str(DB_PATH)) if DB_PATH.exists() else None
+    conn_ufcstats = sqlite3.connect(str(DB_PATH)) if DB_PATH.exists() else None
 
     try:
         if as_of:
-            for c in (conn, conn_v2):
+            for c in (conn, conn_ufcstats):
                 if c is not None:
                     _restrict_to_before(c, as_of)
 
         # ── Resolve fighters ──────────────────────────────────────────────────
         def _resolve(name: str, v1_id: str | None, us_id: str | None) -> tuple:
             """(ufc_v2.db id, display name, UFCStats name or None, UFCStats id or None)."""
-            if us_id and conn_v2:
-                return (*_v1_fighter_for_ufcstats_id(conn, conn_v2, us_id, name), us_id)
+            if us_id and conn_ufcstats:
+                return (*_v1_fighter_for_ufcstats_id(conn, conn_ufcstats, us_id, name), us_id)
             if v1_id:
                 return v1_id, name, None, None
             return (*resolve_fighter(conn, name, interactive=interactive), None, None)
 
-        r_id, r_name, r_us_name, r_fid_v2 = _resolve(red_name, r_fighter_id, r_ufcstats_id)
-        b_id, b_name, b_us_name, b_fid_v2 = _resolve(blue_name, b_fighter_id, b_ufcstats_id)
+        r_id, r_name, r_us_name, r_us_id = _resolve(red_name, r_fighter_id, r_ufcstats_id)
+        b_id, b_name, b_us_name, b_us_id = _resolve(blue_name, b_fighter_id, b_ufcstats_id)
 
-        if (r_fid_v2 == b_fid_v2) if (r_fid_v2 and b_fid_v2) else (r_id == b_id):
+        if (r_us_id == b_us_id) if (r_us_id and b_us_id) else (r_id == b_id):
             print("\n[WARN]  Both names resolved to the same fighter — please check the names.")
             sys.exit(1)
 
@@ -1608,40 +1608,40 @@ def compute_prediction(
         _need_glicko = bool(_glicko_feats - _excluded) or bool(finish_feats and _glicko_feats & set(finish_feats))
         _def_glicko_t = (GLICKO_START_R, GLICKO_START_RD, 0.06)
 
-        # UFCStats hex IDs (used for all history-replay queries on conn_v2)
+        # UFCStats hex IDs (used for all history-replay queries on conn_ufcstats)
         # UFCStats spelling: try the caller's name first, then the ufc_v2.db one.
-        if r_fid_v2 is None:
-            r_us_name = (_ufcstats_name(conn_v2, red_name, r_name) or r_name) if conn_v2 else r_name
-            r_fid_v2 = _resolve_ufcstats_id(conn_v2, r_us_name, as_of) if conn_v2 else None
-        if b_fid_v2 is None:
-            b_us_name = (_ufcstats_name(conn_v2, blue_name, b_name) or b_name) if conn_v2 else b_name
-            b_fid_v2 = _resolve_ufcstats_id(conn_v2, b_us_name, as_of) if conn_v2 else None
+        if r_us_id is None:
+            r_us_name = (_ufcstats_name(conn_ufcstats, red_name, r_name) or r_name) if conn_ufcstats else r_name
+            r_us_id = _resolve_ufcstats_id(conn_ufcstats, r_us_name, as_of) if conn_ufcstats else None
+        if b_us_id is None:
+            b_us_name = (_ufcstats_name(conn_ufcstats, blue_name, b_name) or b_name) if conn_ufcstats else b_name
+            b_us_id = _resolve_ufcstats_id(conn_ufcstats, b_us_name, as_of) if conn_ufcstats else None
 
         # Per-fighter stat connection / ID: prefer UFCStats (always fresh),
-        # fall back to v2 snapshot when UFCStats ID not found.
-        _r_conn = conn_v2 if (conn_v2 and r_fid_v2) else conn
-        _b_conn = conn_v2 if (conn_v2 and b_fid_v2) else conn
-        _r_fid  = r_fid_v2 if (conn_v2 and r_fid_v2) else r_id
-        _b_fid  = b_fid_v2 if (conn_v2 and b_fid_v2) else b_id
+        # fall back to the ufc_v2.db snapshot when UFCStats ID not found.
+        _r_conn = conn_ufcstats if (conn_ufcstats and r_us_id) else conn
+        _b_conn = conn_ufcstats if (conn_ufcstats and b_us_id) else conn
+        _r_fid  = r_us_id if (conn_ufcstats and r_us_id) else r_id
+        _b_fid  = b_us_id if (conn_ufcstats and b_us_id) else b_id
 
         # ── Career stats ──────────────────────────────────────────────────────
         # compute_live_career_stats recomputes from raw UFCStats data (always
-        # includes the fighter's latest fight; v2 snapshot lags one event).
-        _live_r = (compute_live_career_stats(conn_v2, r_us_name, before_date=as_of, fighter_id=r_fid_v2)
-                   if conn_v2 and r_fid_v2 else None)
-        _live_b = (compute_live_career_stats(conn_v2, b_us_name, before_date=as_of, fighter_id=b_fid_v2)
-                   if conn_v2 and b_fid_v2 else None)
+        # includes the fighter's latest fight; the ufc_v2.db snapshot lags one event).
+        _live_r = (compute_live_career_stats(conn_ufcstats, r_us_name, before_date=as_of, fighter_id=r_us_id)
+                   if conn_ufcstats and r_us_id else None)
+        _live_b = (compute_live_career_stats(conn_ufcstats, b_us_name, before_date=as_of, fighter_id=b_us_id)
+                   if conn_ufcstats and b_us_id else None)
 
         if _live_r:
             red_stats = pd.Series(_live_r)
         else:
-            log.warning("Live career stats unavailable for %s -- using v2 snapshot.", r_name)
+            log.warning("Live career stats unavailable for %s -- using the ufc_v2.db snapshot.", r_name)
             red_stats = get_latest_stats(conn, r_id).copy()
 
         if _live_b:
             blue_stats = pd.Series(_live_b)
         else:
-            log.warning("Live career stats unavailable for %s -- using v2 snapshot.", b_name)
+            log.warning("Live career stats unavailable for %s -- using the ufc_v2.db snapshot.", b_name)
             blue_stats = get_latest_stats(conn, b_id).copy()
 
         if red_stats.empty:
@@ -1653,9 +1653,9 @@ def compute_prediction(
         # Computed once from the freshest available DB; result reused for SOS.
         # SOS itself is always computed (for display) even though sos_diff is
         # excluded from the trained models -- it's cheap and reuses elo_ratings.
-        _elo_conn = conn_v2 if conn_v2 else conn
-        _elo_r_id = r_fid_v2 if r_fid_v2 else r_id
-        _elo_b_id = b_fid_v2 if b_fid_v2 else b_id
+        _elo_conn = conn_ufcstats if conn_ufcstats else conn
+        _elo_r_id = r_us_id if r_us_id else r_id
+        _elo_b_id = b_us_id if b_us_id else b_id
         log.info("Computing current ELO ratings...")
         elo_ratings = compute_current_elo(_elo_conn)
         elo_r = elo_ratings.get(_elo_r_id, STARTING_ELO)
@@ -1671,9 +1671,9 @@ def compute_prediction(
         glicko_r_tuple = glicko_b_tuple = _def_glicko_t
         if _need_glicko:
             log.info("Computing current Glicko-2 ratings...")
-            _glicko_conn = conn_v2 if conn_v2 else conn
-            _gr_id = r_fid_v2 if r_fid_v2 else r_id
-            _gb_id = b_fid_v2 if b_fid_v2 else b_id
+            _glicko_conn = conn_ufcstats if conn_ufcstats else conn
+            _gr_id = r_us_id if r_us_id else r_id
+            _gb_id = b_us_id if b_us_id else b_id
             div_glicko = get_current_glicko_by_division(_glicko_conn, as_of=as_of)
             r_gid_divs = [(k, v) for k, v in div_glicko.items() if k[0] == _gr_id]
             b_gid_divs = [(k, v) for k, v in div_glicko.items() if k[0] == _gb_id]
@@ -1715,8 +1715,8 @@ def compute_prediction(
             extra_r["td_def"]  = _live_r["td_def"]
             for k in _ZONE_KEYS:
                 extra_r[k] = _live_r[k]
-        elif conn_v2:
-            extra_r.update(_get_v2_defensive_stats(conn_v2, r_us_name, r_fid_v2))
+        elif conn_ufcstats:
+            extra_r.update(_get_ufcstats_defensive_stats(conn_ufcstats, r_us_name, r_us_id))
 
         if _live_b:
             extra_b["sapm"]    = _live_b["sapm"]
@@ -1724,22 +1724,22 @@ def compute_prediction(
             extra_b["td_def"]  = _live_b["td_def"]
             for k in _ZONE_KEYS:
                 extra_b[k] = _live_b[k]
-        elif conn_v2:
-            extra_b.update(_get_v2_defensive_stats(conn_v2, b_us_name, b_fid_v2))
+        elif conn_ufcstats:
+            extra_b.update(_get_ufcstats_defensive_stats(conn_ufcstats, b_us_name, b_us_id))
 
         # ── Opponent-adjusted stats (needs own splm/td_avg/zone accs above) ────
-        if conn_v2 and r_fid_v2:
+        if conn_ufcstats and r_us_id:
             extra_r.update(compute_opp_adjusted_stats(
-                conn_v2, r_fid_v2,
+                conn_ufcstats, r_us_id,
                 own_splm=float(pd.to_numeric(red_stats.get("splm", 0), errors="coerce") or 0),
                 own_td_avg=float(pd.to_numeric(red_stats.get("td_avg", 0), errors="coerce") or 0),
                 own_head_acc=extra_r.get("head_acc", 0.0),
                 own_body_acc=extra_r.get("body_acc", 0.0),
                 own_dist_acc=extra_r.get("dist_acc", 0.0),
             ))
-        if conn_v2 and b_fid_v2:
+        if conn_ufcstats and b_us_id:
             extra_b.update(compute_opp_adjusted_stats(
-                conn_v2, b_fid_v2,
+                conn_ufcstats, b_us_id,
                 own_splm=float(pd.to_numeric(blue_stats.get("splm", 0), errors="coerce") or 0),
                 own_td_avg=float(pd.to_numeric(blue_stats.get("td_avg", 0), errors="coerce") or 0),
                 own_head_acc=extra_b.get("head_acc", 0.0),
@@ -1748,37 +1748,37 @@ def compute_prediction(
             ))
 
         # -- Opponent-adjusted striking defence (same code path as training) --
-        if conn_v2 and (r_fid_v2 or b_fid_v2):
+        if conn_ufcstats and (r_us_id or b_us_id):
             _adj_def = current_adj_defense(
-                conn_v2, [f for f in (r_fid_v2, b_fid_v2) if f], before_date=as_of,
+                conn_ufcstats, [f for f in (r_us_id, b_us_id) if f], before_date=as_of,
             )
-            if r_fid_v2:
-                extra_r.update(_adj_def[r_fid_v2])
-            if b_fid_v2:
-                extra_b.update(_adj_def[b_fid_v2])
+            if r_us_id:
+                extra_r.update(_adj_def[r_us_id])
+            if b_us_id:
+                extra_b.update(_adj_def[b_us_id])
             # Opponent-adjusted landing ratio (ml/adj_performance.py, issue #68)
             _adj_land = current_adj_land_ratio(
-                conn_v2, [f for f in (r_fid_v2, b_fid_v2) if f], before_date=as_of,
+                conn_ufcstats, [f for f in (r_us_id, b_us_id) if f], before_date=as_of,
             )
-            if r_fid_v2:
-                extra_r.update(_adj_land[r_fid_v2])
-            if b_fid_v2:
-                extra_b.update(_adj_land[b_fid_v2])
+            if r_us_id:
+                extra_r.update(_adj_land[r_us_id])
+            if b_us_id:
+                extra_b.update(_adj_land[b_us_id])
 
         # -- Pre-UFC record / opponent quality / mma_elo (same code path as training).
         #    Always filled for both corners: an unknown fighter gets the no-history
         #    values, which are not 0 (a missing key would silently diff as 0).
-        if conn_v2:
+        if conn_ufcstats:
             _pre = current_model_features(
-                conn_v2, [r_fid_v2, b_fid_v2], before_date=as_of or date.today().isoformat(),
+                conn_ufcstats, [r_us_id, b_us_id], before_date=as_of or date.today().isoformat(),
             )
-            extra_r.update(_pre[r_fid_v2])
-            extra_b.update(_pre[b_fid_v2])
+            extra_r.update(_pre[r_us_id])
+            extra_b.update(_pre[b_us_id])
 
     finally:
         conn.close()
-        if conn_v2:
-            conn_v2.close()
+        if conn_ufcstats:
+            conn_ufcstats.close()
 
     # ── Live rankings (always from rankings_history.csv) ─────────────────────
     extra_r["weightclass_rank"] = _get_current_rank(r_name, division, as_of=as_of)
